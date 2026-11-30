@@ -76,8 +76,8 @@ Use these as references for individual improvements within the existing template
 ## Recommended next work
 
 A **shared-dependency check** covers multiple dependency paths to one repository. The current
-core facade supplies a concrete example: `nom_core → json_config → base` and
-`nom_core → spd_logger → base`, alongside its direct `base` pin. This shape is called a
+core facade supplies a concrete example: `nom_core -> json_config -> base` and
+`nom_core -> spd_logger -> base`, alongside its direct `base` pin. This shape is called a
 dependency *diamond*. All paths must use the selected `base` version.
 A **local source override**, such as `FETCHCONTENT_SOURCE_DIR_BASE`, uses a developer's local
 checkout before updating the committed dependency revision. The template documents this

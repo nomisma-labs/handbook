@@ -1,4 +1,4 @@
-# Nomisma Labs — Statement of Intent
+# Nomisma Labs - Statement of Intent
 
 1. **Purpose.** Nomisma Labs is a development space for a new generation of trading platforms. The goal is to build a software workshop: reusable components, tools, and practices for constructing a family of trading systems that meet different business and technical requirements.
 
@@ -6,7 +6,7 @@
 
 3. **System composition.** Each reusable component is developed in a separate repository, with its boundaries shaped by the needs of future systems. Each trading system will have a repository that brings together the components required for its use case. For example, an HFT system may require a dedicated performance testing framework, while a mid-frequency system may not. Separate component repositories support different combinations, access rights, licenses, and release cycles without keeping all projects in one monorepo.
 
-4. **Development and visibility.** Work is organized in private repositories using shared conventions, developer and agent tooling, automated tests and CI/CD. Each repository maintains its implementation and technical documentation; cross-repository plans and decisions live in this handbook. A repository may become public once it reaches maturity, at its author’s discretion.
+4. **Development and visibility.** Work is organized in private repositories using shared conventions, developer and agent tooling, automated tests and CI/CD. Each repository maintains its implementation and technical documentation; cross-repository plans and decisions live in this handbook. A repository may become public once it reaches maturity, at its author's discretion.
 
 5. **Dependencies.** Repositories depend on one another through Git submodules and explicit build-system dependencies. Components reuse common facilities, such as configuration and logging, through these dependencies. The [layer plans](master-plan/layers.md) describe the dependency structure and ownership boundaries.
 

@@ -17,7 +17,7 @@ component repositories linked from these documents.
 
 ## License
 
-Copyright © 2026 Alexey Tkachenko.
+Copyright (c) 2026 Alexey Tkachenko.
 
 Except where otherwise noted, this handbook is licensed under
 [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

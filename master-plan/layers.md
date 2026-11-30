@@ -36,7 +36,7 @@ flowchart TD
 | Service | Reusable runtime facilities provided to applications and integration between those facilities | `asio_comm` and planned `nom_services` (**SUL 1.0**); timers, execution, multithreading, simulation and application control |
 | Application | Selection and composition of services, domain behavior, configuration values, and operational policy | `md_capture` (**SUL 1.0**); planned simulation platform, live trading platform and backtester (**all Proprietary**) |
 
-The repository dependency chain is **Application → Service → Core**. Applications obtain core
+The repository dependency chain is **Application -> Service -> Core**. Applications obtain core
 components transitively through their service-layer dependencies. Core does not depend on
 service implementations or execution backends. Execution contracts, simulation engines and
 schedulers belong to the service layer. Application-level simulation platforms compose these
