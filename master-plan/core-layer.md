@@ -135,16 +135,15 @@ The [release procedure](https://github.com/nomisma-labs/cmake_template/blob/mast
 flowchart LR
     base["base"]
     subgraph external["External"]
-        boost["Boost.URL"]
+        boost["Boost.URL and Boost.Iostreams"]
         catch2["Catch2"]
     end
-    base -- "URL utility" --> boost
+    base -- "URLs and gzip streams" --> boost
     base -. "tests" .-> catch2
 ```
 
-`base` holds common definitions used across the core layer: configuration types, enum and
-forced-inlining macros, and the owning HTTPS/WSS URL utility. Configuration types depend only
-on the standard library; `nom::base_url` uses Boost.URL, which the base package discovers.
+`base` provides configuration types, enum and forced-inlining macros, and the `nom.util` module.
+Link `nom::util` for URLs, home-prefix expansion, and plain or gzip file streams.
 Consumers of configuration types import
 `nom.config_types` and link `nom::config_types` from the `base` package. `json_config`,
 `toml_config` and `yaml_config` add mapping and loading for their respective formats;
