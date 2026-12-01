@@ -150,6 +150,11 @@ Consumers of configuration types import
 `spd_logger` uses the types directly in C++ configuration objects.
 See the [type guide](https://github.com/nomisma-labs/base/blob/master/docs/base/config_types.md).
 
+With each new `base` release, update every repository that pins it, including consumers whose
+source needs no changes. Release dependents in dependency order and advance their consumers
+to those tags. Before finishing, verify that every recursive `external/base` pin in the
+published releases resolves to the same commit as the new `base` tag.
+
 ## 5. Assembly : Integration Framework
 
 **Distribution license: MIT.**
