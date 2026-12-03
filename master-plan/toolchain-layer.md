@@ -63,11 +63,6 @@ through kit synchronization. A change that also affects component code requires 
 migration of that code and its tests. Compiler or language-standard upgrades should be validated
 in the lab before changing the shared baseline.
 
-The workspace groups toolchain repositories under `toolchain/`, alongside `core/` and
-`services/`. Its current implementation lives in `toolchain/cmake_template/`, keeping the
-repository name independent of the layer name. `md_capture/` remains at the workspace root,
-and `research/` holds local investigations and source checkouts.
-
 The agreed [repository layout](layers.md#repository-layout) uses `src/<component>/` for library
 sources in every code layer. Documentation remains in `docs/<repo>/` and tools in `tools/<repo>/`.
 The template implements this convention. The bundled core components, JSON/TOML/YAML

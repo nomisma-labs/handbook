@@ -53,9 +53,8 @@ layer can retain its name if that repository is replaced, split, or supplemented
 
 ## Repository layout
 
-Repositories remain independent. Workspace directories such as `core/`, `services/` and
-`toolchain/` group related repositories without merging them. A repository can contain
-components from more than one layer; responsibilities and dependencies determine placement.
+Repositories remain independent. A repository can contain components from more than one layer;
+responsibilities and dependencies determine placement.
 
 Inside every repository, reusable library sources belong in `src/<component>/`, regardless of
 their architectural layer. Applications remain in `apps/<exchange>/<app>/` or `apps/<app>/`.

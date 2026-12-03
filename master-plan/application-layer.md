@@ -24,8 +24,7 @@ Distribution licenses follow the [licensing plan](licensing.md).
 `md_capture` collects market data and symbol information from exchanges and retains it for
 historical analysis and replay.
 
-- **Location:** the [md_capture repository](https://github.com/nomisma-labs/md_capture),
-  at `md_capture/` in the workspace root.
+- **Location:** the [md_capture repository](https://github.com/nomisma-labs/md_capture).
 - **License:** SUL 1.0 is the selected distribution license; the current repository notices
   remain proprietary.
 - **Direct repository dependency:** [asio_comm](component-layer.md#communication-asio_comm),
