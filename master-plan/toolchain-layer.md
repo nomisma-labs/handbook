@@ -7,7 +7,7 @@ distribute Nomisma components. Its current implementation is the
 [`cmake_template`](https://github.com/nomisma-labs/cmake_template) repository. The layer name
 describes its responsibility: its implementation may later change or span several repositories.
 
-It supports the [core](core-layer.md), [service](service-layer.md) and
+It supports the [core](core-layer.md), [component](component-layer.md) and
 [application](application-layer.md) layers. See [Layers and integration boundaries](layers.md)
 for the distinction between tooling support and library dependencies.
 

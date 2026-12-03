@@ -23,7 +23,7 @@
 ## Architecture directory
 
 See [Layers and integration boundaries](master-plan/layers.md) for dependency direction and
-ownership of shared configuration adapters and application services.
+ownership of shared configuration adapters and application components.
 
 The handbook records component roles, architectural boundaries, licensing decisions and planned
 work. Exact dependency pins, toolchain versions, release histories and detailed validation results
@@ -34,8 +34,9 @@ versions here.
 | --- | --- | --- |
 | [Toolchain layer](master-plan/toolchain-layer.md) | Development, build, validation and delivery infrastructure for all code layers | `cmake_template` (**MIT**); the layer name is independent of its implementation. |
 | [Core layer](master-plan/core-layer.md) | Common definitions, composition, configuration, logging, adapters and planned performance measurement | `nom_core` integrates `base`, `assembly`, `json_config` and `spd_logger` (**all MIT**); `toml_config` and `yaml_config` (**MIT**), `trace_logger` (**Proprietary**) and planned performance measurement (**MIT**) remain outside the facade. |
-| [Service layer](master-plan/service-layer.md) | Reusable runtime services used by applications | `asio_comm` (**SUL 1.0**) is implemented, with further validation and feature work outstanding; `nom_services` (**SUL 1.0**) and multithreading facilities are planned. |
-| [Application layer](master-plan/application-layer.md) | Operational workflows composed from services | `md_capture` (**SUL 1.0**); planned simulation platform, live trading platform and backtester (**all Proprietary**). |
+| [Component layer](master-plan/component-layer.md) | Reusable runtime components used by applications | `asio_comm` (**SUL 1.0**) is implemented, with further validation and feature work outstanding; `nom_services` (**SUL 1.0**) and multithreading facilities are planned. |
+| [Application layer](master-plan/application-layer.md) | Operational workflows composed from components | `md_capture` (**SUL 1.0**); planned simulation platform, live trading platform and backtester (**all Proprietary**). |
+| [Service layer](master-plan/service-layer.md) | Apps running in infra and providing services via API | A proposed market-data service would make recorded data available for download or replay. |
 
 The labels identify selected distribution licenses; SUL 1.0 means Sustainable Use License 1.0
 and is source available. Published revisions and existing checkouts retain their recorded

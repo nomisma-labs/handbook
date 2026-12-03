@@ -1,10 +1,11 @@
 # Layers and integration boundaries
 
-Nomisma separates development tooling, core libraries, reusable runtime services, and
-applications. Each layer owns its components and the integration needed to use them together.
+Nomisma separates development tooling, core libraries, reusable runtime components,
+applications, and services. Each layer owns its components and the integration needed to use them together.
 This document records the ownership boundaries; the roadmaps cover the
-[toolchain](toolchain-layer.md), [core](core-layer.md), [service](service-layer.md), and
-[application](application-layer.md) layers. Layer names describe responsibilities independently
+[toolchain](toolchain-layer.md), [core](core-layer.md), [component](component-layer.md),
+[application](application-layer.md), and [service](service-layer.md) layers.
+Layer names describe responsibilities independently
 of the repositories that implement them. The [licensing plan](licensing.md) defines MIT,
 Sustainable Use License 1.0 and proprietary distribution independently of those boundaries.
 License labels below refer to selected distribution terms. Published revisions and existing
@@ -12,20 +13,23 @@ checkouts retain their recorded notices until explicitly updated.
 
 ## Layer dependencies
 
-Solid arrows show **direct repository dependencies** between code layers. Dashed arrows show
-**tooling support**, such as repository setup, builds and validation. The diagram includes
+Thin solid arrows show **direct repository dependencies** between code layers. Dashed arrows show
+**tooling support**, such as repository setup, builds and validation. The thick arrow shows
+which application the proposed service operates. The diagram includes
 planned execution, multithreading, and simulation facilities.
 
 ```mermaid
 flowchart TD
+    services["Service layer<br/>(e.g. MD service)"]
     apps["Application layer<br/>MD capture<br/>Planned: simulation platform, live trading, backtester"]
-    services["Service layer<br/>Communication, execution and multithreading<br/>Timers, simulation and application control"]
+    components["Component layer<br/>Communication, execution and multithreading<br/>Timers, simulation and application control"]
     core["Core layer<br/>base, assembly, configuration and logging<br/>Planned: performance measurement<br/>Facade: nom_core"]
     toolchain["Toolchain layer<br/>Development, build and delivery infrastructure<br/>Currently cmake_template"]
-    apps --> services
-    services --> core
+    services ==>|operates| apps
+    apps --> components
+    components --> core
     toolchain -. "tooling support" .-> core
-    toolchain -. "tooling support" .-> services
+    toolchain -. "tooling support" .-> components
     toolchain -. "tooling support" .-> apps
 ```
 
@@ -33,14 +37,15 @@ flowchart TD
 | --- | --- | --- |
 | Toolchain | Repository setup, build and test infrastructure, development conventions, packaging, and shared-tool updates | `cmake_template` (**MIT**) and its synchronized kit |
 | Core | Common definitions, component composition, configuration, logging, adapters and planned performance measurement | `base`, `assembly` and `nom_core` (**MIT**); planned shared logger-configuration mapping |
-| Service | Reusable runtime facilities provided to applications and integration between those facilities | `asio_comm` and planned `nom_services` (**SUL 1.0**); timers, execution, multithreading, simulation and application control |
-| Application | Selection and composition of services, domain behavior, configuration values, and operational policy | `md_capture` (**SUL 1.0**); planned simulation platform, live trading platform and backtester (**all Proprietary**) |
+| Component | Reusable runtime facilities provided to applications and integration between those facilities | `asio_comm` and planned `nom_services` (**SUL 1.0**); timers, execution, multithreading, simulation and application control |
+| Application | Selection and composition of components, domain behavior, configuration values, and operational policy | `md_capture` (**SUL 1.0**); planned simulation platform, live trading platform and backtester (**all Proprietary**) |
+| Service | Apps running in infra and providing services via API | [Proposed market-data service](service-layer.md#proposed-market-data-service) |
 
-The repository dependency chain is **Application -> Service -> Core**. Applications obtain core
-components transitively through their service-layer dependencies. Core does not depend on
-service implementations or execution backends. Execution contracts, simulation engines and
-schedulers belong to the service layer. Application-level simulation platforms compose these
-services into trading workflows and own the scenarios and interpretation of results.
+The repository dependency chain is **Application -> Component -> Core**. Applications obtain core
+components transitively through their component-layer dependencies. Core does not depend on
+component-layer implementations or execution backends. Execution contracts, simulation engines and
+schedulers belong to the component layer. Application-level simulation platforms compose these
+components into trading workflows and own the scenarios and interpretation of results.
 
 The toolchain layer supports all three code layers. `cmake_template` currently supplies this
 infrastructure through the copied and synchronized kit; it is not a runtime dependency. The
@@ -77,14 +82,14 @@ This separation keeps components independent of a particular configuration forma
 allowing applications to reuse their integration. The [core plan](core-layer.md) records
 facade membership, component status and planned adapters.
 
-## Services supplied to applications
+## Components supplied to applications
 
 Reusable execution, scheduling, thread management and lifecycle mechanisms belong in the
-service layer. Shared runtime integration is planned in `nom_services` (**SUL 1.0**).
+component layer. Shared runtime integration is planned in `nom_services` (**SUL 1.0**).
 Core composition connects components; it does not own execution or application policy.
 
-Applications select and configure services, define domain workflows, and decide what counts
-as readiness, completion or failure. Service mechanisms support those decisions without
-embedding application-specific rules. The [service plan](service-layer.md) and
+Applications select and configure components, define domain workflows, and decide what counts
+as readiness, completion or failure. Component mechanisms support those decisions without
+embedding application-specific rules. The [component plan](component-layer.md) and
 [application plan](application-layer.md) record the components and planned work; concrete APIs
 and runtime behavior belong in the component repositories.

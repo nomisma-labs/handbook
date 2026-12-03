@@ -39,8 +39,8 @@ their own notices until explicitly updated; changing this register does not reli
 | [`nom_core`](core-layer.md#nom_core-facade) | **MIT** | Core facade and reusable core integration |
 | [`toml_config`](core-layer.md#toml_config) | **MIT** | TOML configuration framework; outside `nom_core` |
 | [`yaml_config`](core-layer.md#yaml_config) | **MIT** | YAML configuration framework; outside `nom_core` |
-| [`asio_comm`](service-layer.md#communication-asio_comm) | **Sustainable Use License 1.0** | Communication services and exchange-connectivity integration |
-| Planned `nom_services` | **Sustainable Use License 1.0** | Shared runtime and service integration; repository not yet created |
+| [`asio_comm`](component-layer.md#communication-asio_comm) | **Sustainable Use License 1.0** | Communication components and exchange-connectivity integration |
+| Planned `nom_services` | **Sustainable Use License 1.0** | Shared runtime and component integration; repository not yet created |
 | [`md_capture`](application-layer.md#market-data-capture--md_capture) | **Sustainable Use License 1.0** | Market-data capture workflows and domain policy |
 | [`trace_logger`](core-layer.md#trace_logger) | **Proprietary** | High-performance logging know-how; outside `nom_core` |
 | [Planned simulation platform](application-layer.md#components-and-current-status) | **Proprietary** | Trading workflows in a controlled simulation environment; repository not yet defined |
@@ -105,7 +105,7 @@ reviewed explicitly.
 
 ## Open distribution decisions
 
-- **General runtime services versus domain knowledge.** `asio_comm` and planned `nom_services`
+- **General runtime components versus domain knowledge.** `asio_comm` and planned `nom_services`
   currently select SUL 1.0, but their transport and lifecycle facilities also fit the broad
   description of reusable low-level infrastructure. The plan needs a more precise boundary
   between MIT infrastructure and SUL domain integration, including whether a distribution
