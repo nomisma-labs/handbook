@@ -4,11 +4,11 @@ Updated 11 November 2026.
 
 The **toolchain layer** provides the tools and conventions used to create, build, test and
 distribute Nomisma components. Its current implementation is the
-[`cmake_template`](https://github.com/nomisma-labs/cmake_template) repository. The layer name
+[cmake_template][cmake-template] repository. The layer name
 describes its responsibility: its implementation may later change or span several repositories.
 
-It supports the [core](core-layer.md), [component](component-layer.md) and
-[application](application-layer.md) layers. See [Layers and integration boundaries](layers.md)
+It supports the [core][core], [component][components] and
+[application][applications] layers. See [Layers and integration boundaries][layers]
 for the distinction between tooling support and library dependencies.
 
 ## Responsibilities
@@ -28,7 +28,7 @@ supplies the mechanisms they use; it does not choose their component sets or own
 
 ## Current implementation: cmake_template
 
-**License: MIT.** See the [licensing plan](licensing.md#shared-toolchain-licensing).
+**License: MIT.** See the [licensing plan][kit-license].
 
 `cmake_template` supplies a repository skeleton and a shared kit. The kit includes CMake helpers,
 presets, checks, CI workflows and documentation. New repositories receive copies of these files;
@@ -63,7 +63,7 @@ through kit synchronization. A change that also affects component code requires 
 migration of that code and its tests. Compiler or language-standard upgrades should be validated
 in the lab before changing the shared baseline.
 
-The agreed [repository layout](layers.md#repository-layout) uses `src/<component>/` for library
+The agreed [repository layout][layout] uses `src/<component>/` for library
 sources in every code layer. Documentation remains in `docs/<repo>/` and tools in `tools/<repo>/`.
 The template implements this convention. The bundled core components, JSON/TOML/YAML
 configuration frameworks, `asio_comm` and `md_capture` use it. `trace_logger` still uses `core/`
@@ -78,8 +78,8 @@ and CI image. The lab records module, performance, IDE/debugger and platform inv
 Local validation, hosted CI results and published images are separate evidence of readiness.
 
 Packaging mechanisms and generic access to private build dependencies belong here. Component
-repositories choose package contents and audience. The [memorandum](../memorandum.md) and
-[licensing plan](licensing.md) define MIT, SUL 1.0 and proprietary distribution. The
+repositories choose package contents and audience. The [memorandum][memorandum] and
+[licensing plan][licensing] define MIT, SUL 1.0 and proprietary distribution. The
 template and copied kit use MIT, independently of the consuming project's license. One
 template supports all three project choices; initialization selects the project terms and
 synchronization preserves that selection. Distributions include the relevant project,
@@ -92,12 +92,32 @@ changes to shared behavior should include the corresponding documentation update
 
 ## Guides and planned work
 
-- [Create a repository](https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/new_repo.md)
-  and [synchronize its kit](https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/new_repo.md#keeping-repos-in-sync).
-- [Build and toolchain guide](https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/build.md),
-  [code recipes](https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/howto.md) and
-  [conventions](https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/conventions.md).
-- [Toolchain backlog](wip/cmake_template.md), [implementation reference](wip/cmake_template_reference.md)
-  and [packaging plan](wip/packaging.md).
-- [Lab findings](https://github.com/nomisma-labs/cmake_template/blob/master/docs/lab/README.md)
-  and [release history](https://github.com/nomisma-labs/cmake_template/blob/master/CHANGELOG.md).
+- [Create a repository][new-repo]
+  and [synchronize its kit][sync].
+- [Build and toolchain guide][build],
+  [code recipes][guide] and
+  [conventions][conventions].
+- [Toolchain backlog][backlog], [implementation reference][template-reference]
+  and [packaging plan][packaging].
+- [Lab findings][lab]
+  and [release history][changelog].
+
+[cmake-template]: https://github.com/nomisma-labs/cmake_template
+[core]: core-layer.md
+[components]: component-layer.md
+[applications]: application-layer.md
+[layers]: layers.md
+[kit-license]: licensing.md#shared-toolchain-licensing
+[layout]: layers.md#repository-layout
+[memorandum]: ../memorandum.md
+[licensing]: licensing.md
+[new-repo]: https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/new_repo.md
+[sync]: https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/new_repo.md#keeping-repos-in-sync
+[build]: https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/build.md
+[guide]: https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/howto.md
+[conventions]: https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/conventions.md
+[backlog]: wip/cmake_template.md
+[template-reference]: wip/cmake_template_reference.md
+[packaging]: wip/packaging.md
+[lab]: https://github.com/nomisma-labs/cmake_template/blob/master/docs/lab/README.md
+[changelog]: https://github.com/nomisma-labs/cmake_template/blob/master/CHANGELOG.md

@@ -6,4 +6,6 @@ Service layer introduces the notion of frontend and backend, it's built on top o
 
 ## Proposed market-data service
 
-See a [market-data service](https://github.com/nomisma-labs/md_capture/blob/master/docs/md_capture/md_services.md) design proposal.
+See a [market-data service][md-service] design proposal.
+
+[md-service]: https://github.com/nomisma-labs/md_capture/blob/master/docs/md_capture/md_services.md

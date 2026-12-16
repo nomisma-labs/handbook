@@ -3,10 +3,10 @@
 Nomisma separates development tooling, core libraries, reusable runtime components,
 applications, and services. Each layer owns its components and the integration needed to use them together.
 This document records the ownership boundaries; the roadmaps cover the
-[toolchain](toolchain-layer.md), [core](core-layer.md), [component](component-layer.md),
-[application](application-layer.md), and [service](service-layer.md) layers.
+[toolchain][toolchain], [core][core], [component][components],
+[application][applications], and [service][services] layers.
 Layer names describe responsibilities independently
-of the repositories that implement them. The [licensing plan](licensing.md) defines MIT,
+of the repositories that implement them. The [licensing plan][licensing] defines MIT,
 Sustainable Use License 1.0 and proprietary distribution independently of those boundaries.
 License labels below refer to selected distribution terms. Published revisions and existing
 checkouts retain their recorded notices until explicitly updated.
@@ -39,7 +39,7 @@ flowchart TD
 | Core | Common definitions, component composition, configuration, logging, adapters and planned performance measurement | `base`, `assembly` and `nom_core` (**MIT**); planned shared logger-configuration mapping |
 | Component | Reusable runtime facilities provided to applications and integration between those facilities | `asio_comm` and planned `nom_services` (**SUL 1.0**); timers, execution, multithreading, simulation and application control |
 | Application | Selection and composition of components, domain behavior, configuration values, and operational policy | `md_capture` (**SUL 1.0**); planned simulation platform, live trading platform and backtester (**all Proprietary**) |
-| Service | Apps running in infra and providing services via API | [Proposed market-data service](service-layer.md#proposed-market-data-service) |
+| Service | Apps running in infra and providing services via API | [Proposed market-data service][md-service] |
 
 The repository dependency chain is **Application -> Component -> Core**. Applications obtain core
 components transitively through their component-layer dependencies. Core does not depend on
@@ -78,7 +78,7 @@ Configuration and logging illustrate the ownership boundary:
 | Selected configuration values and startup policy | The application |
 
 This separation keeps components independent of a particular configuration format while
-allowing applications to reuse their integration. The [core plan](core-layer.md) records
+allowing applications to reuse their integration. The [core plan][core] records
 facade membership, component status and planned adapters.
 
 ## Components supplied to applications
@@ -89,6 +89,14 @@ Core composition connects components; it does not own execution or application p
 
 Applications select and configure components, define domain workflows, and decide what counts
 as readiness, completion or failure. Component mechanisms support those decisions without
-embedding application-specific rules. The [component plan](component-layer.md) and
-[application plan](application-layer.md) record the components and planned work; concrete APIs
+embedding application-specific rules. The [component plan][components] and
+[application plan][applications] record the components and planned work; concrete APIs
 and runtime behavior belong in the component repositories.
+
+[toolchain]: toolchain-layer.md
+[core]: core-layer.md
+[components]: component-layer.md
+[applications]: application-layer.md
+[services]: service-layer.md
+[licensing]: licensing.md
+[md-service]: service-layer.md#proposed-market-data-service

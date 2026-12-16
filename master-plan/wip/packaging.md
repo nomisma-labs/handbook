@@ -3,15 +3,15 @@
 Reviewed 11 November 2026.
 
 Status: work in progress. Native C++ source, libraries and applications are the core distribution
-channels; Python packages provide an additional interface. The [memorandum](../../memorandum.md)
-defines project intent and component independence; the [licensing plan](../licensing.md)
+channels; Python packages provide an additional interface. The [memorandum][memorandum]
+defines project intent and component independence; the [licensing plan][licensing]
 records the selected MIT, SUL 1.0 and proprietary tiers; the
-[toolchain layer](../toolchain-layer.md) defines shared build and delivery infrastructure.
+[toolchain layer][toolchain] defines shared build and delivery infrastructure.
 
 ## Scope and ownership
 
 The toolchain layer, currently implemented by
-[cmake_template](https://github.com/nomisma-labs/cmake_template) (**MIT**), owns the build, dependency,
+[cmake_template][cmake-template] (**MIT**), owns the build, dependency,
 installation, packaging and validation mechanisms for every channel. Derived repositories
 choose their targets, dependencies, package contents and audience through that framework.
 Missing mechanisms are implemented and tested in the template before adoption elsewhere.
@@ -68,11 +68,11 @@ includes these checks; this describes its configuration, not a verified hosted r
 Packaging tools use a separate pinned environment and ordinary bootstrap builds leave wheel
 tests disabled unless explicitly enabled.
 Repository initialization removes the example and retains reusable support. Operational
-instructions live in the [template build guide](https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/build.md#native-python-wheels).
+instructions live in the [template build guide][wheels].
 
 ## Compatibility and audiences
 
-The [template build guide](https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/build.md#toolchain)
+The [template build guide][toolchain-requirements]
 records supported operating systems, compilers, standard libraries, CMake and Python environments.
 Release validation records the exact toolchain packages used; compiler major versions alone do
 not establish reproducibility. Binary releases identify tested CPU, OS/runtime and compiler
@@ -84,10 +84,10 @@ General low-level products use MIT; repositories containing more domain knowledg
 Sustainable Use License 1.0; distinctive know-how, including `trace_logger`, remains proprietary.
 SUL products are source available. Private development material and internal tooling can remain
 outside the delivered product, whose license notices and metadata must match its chosen tier.
-Copyright belongs to Alexey Tkachenko. See the [licensing plan](../licensing.md) for scope.
+Copyright belongs to Alexey Tkachenko. See the [licensing plan][licensing] for scope.
 Copied toolchain material retains MIT independently of the project's selected terms. Source
 distributions and generated package metadata must retain the applicable MIT notices; see
-[shared toolchain licensing](../licensing.md#shared-toolchain-licensing).
+[shared toolchain licensing][kit-license].
 
 Artifact hosting, package indexes and publication credentials are release concerns. Native
 releases do not require a Python index; public Python releases may use PyPI. Publication
@@ -110,3 +110,11 @@ for each project license. Remaining work includes installed-library consumption 
 initialization and an update, broader relocated-package coverage with `import std` and external
 dependencies, native release contents, and publication mechanics. Release automation must
 validate the delivered archives or packages.
+
+[memorandum]: ../../memorandum.md
+[licensing]: ../licensing.md
+[toolchain]: ../toolchain-layer.md
+[cmake-template]: https://github.com/nomisma-labs/cmake_template
+[wheels]: https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/build.md#native-python-wheels
+[toolchain-requirements]: https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/build.md#toolchain
+[kit-license]: ../licensing.md#shared-toolchain-licensing

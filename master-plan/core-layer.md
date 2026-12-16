@@ -4,10 +4,10 @@ Core facade, component status, licensing and performance measurement plan update
 11 November 2026. Component repositories own dependency pins, release history, detailed APIs
 and validation records; this document describes their roles and integration boundaries.
 
-The [memorandum](../memorandum.md) records intent and platform decisions. This roadmap tracks
+The [memorandum][memorandum] records intent and platform decisions. This roadmap tracks
 component status and remaining work; operational guidance lives in the component repos.
-The [layer overview](layers.md) defines ownership and integration boundaries.
-Build infrastructure belongs to the separate [toolchain layer](toolchain-layer.md).
+The [layer overview][layers] defines ownership and integration boundaries.
+Build infrastructure belongs to the separate [toolchain layer][toolchain].
 
 ## 1. Components and current status
 
@@ -15,17 +15,17 @@ The table distinguishes facade membership, independently developed components an
 
 | Repository | Distribution license | Role | Current work |
 |---|---|---|---|
-| [nom_core](https://github.com/nomisma-labs/nom_core) | MIT | Facade repository for the selected core components | Pins and integrates `base`, `assembly`, `json_config` and `spd_logger`; shared glue APIs are planned. |
-| [base](https://github.com/nomisma-labs/base) | MIT | Common definitions shared by core libraries | Included in `nom_core`; owns common utilities and format-independent configuration types. |
-| [assembly](https://github.com/nomisma-labs/assembly) | MIT | Integration framework: Node/context composition, bidirectional relay and callable delegates | Included in `nom_core`. |
-| [json_config](https://github.com/nomisma-labs/json_config) | MIT | Application configuration with JSON | Included in `nom_core`; consumes common types from `base`. |
-| [spd_logger](https://github.com/nomisma-labs/spd_logger) | MIT | Synchronous, single-threaded application logger based on spdlog | Included in `nom_core`; C++ configuration uses `base`. |
-| [toml_config](https://github.com/nomisma-labs/toml_config) | MIT | Application configuration with TOML | Outside `nom_core`. Implemented and released; uses common types from `base`. |
-| [yaml_config](https://github.com/nomisma-labs/yaml_config) | MIT | Application configuration with YAML | Outside `nom_core`. Implemented and released; generation, loading and mapping use common types from `base` and fkYAML. |
-| [trace_logger](https://github.com/nomisma-labs/trace_logger) | Proprietary | High-performance logging prototype | Outside `nom_core`. Under development; retains the `core/` source layout and an older kit. |
+| [nom_core][nom-core] | MIT | Facade repository for the selected core components | Pins and integrates `base`, `assembly`, `json_config` and `spd_logger`; shared glue APIs are planned. |
+| [base][base] | MIT | Common definitions shared by core libraries | Included in `nom_core`; owns common utilities and format-independent configuration types. |
+| [assembly][assembly] | MIT | Integration framework: Node/context composition, bidirectional relay and callable delegates | Included in `nom_core`. |
+| [json_config][json-config] | MIT | Application configuration with JSON | Included in `nom_core`; consumes common types from `base`. |
+| [spd_logger][spd-logger] | MIT | Synchronous, single-threaded application logger based on spdlog | Included in `nom_core`; C++ configuration uses `base`. |
+| [toml_config][toml-config] | MIT | Application configuration with TOML | Outside `nom_core`. Implemented and released; uses common types from `base`. |
+| [yaml_config][yaml-config] | MIT | Application configuration with YAML | Outside `nom_core`. Implemented and released; generation, loading and mapping use common types from `base` and fkYAML. |
+| [trace_logger][trace-logger] | Proprietary | High-performance logging prototype | Outside `nom_core`. Under development; retains the `core/` source layout and an older kit. |
 | Performance measurement framework | MIT (planned) | Reusable performance measurement for components and workflows | Planned; repository name, API and integration with `nom_core` remain to be defined. |
 
-The [licensing policy](licensing.md) selects MIT for general core products, including the
+The [licensing policy][licensing] selects MIT for general core products, including the
 configuration alternatives and the `nom_core` facade. `trace_logger` remains proprietary as
 an explicit know-how exception. The existing MIT core repositories now record these terms
 in their license notices; the performance measurement framework remains planned.
@@ -33,7 +33,7 @@ Gray diagram styling indicates absence from `nom_core`, independently of licensi
 
 Each trading system has a container repository that selects compatible component versions.
 Repository creation, shared-kit updates and infrastructure experiments belong to the
-[toolchain layer](toolchain-layer.md). `cmake_template` currently provides that tooling to all
+[toolchain layer][toolchain]. `cmake_template` currently provides that tooling to all
 code layers through copied and synchronized kit files.
 
 ### Library dependencies between repositories
@@ -99,8 +99,8 @@ implementation units. Apps and tests import the library's primary module. Macros
 third-party dependencies use a tested module wrapper or header boundary. The shared kit
 now supports `import std;`; use the current module rules linked below for implementation details.
 
-The canonical [conventions](https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/conventions.md) define naming, file layout,
-target names and enforcement. The [module rules](https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/build.md#modules)
+The canonical [conventions][conventions] define naming, file layout,
+target names and enforcement. The [module rules][modules]
 cover composition and dependency boundaries. Every source file carries the SPDX comments from
 the memorandum.
 
@@ -119,13 +119,13 @@ the memorandum.
 - Keep shared infrastructure changes in `cmake_template`, then synchronize derived repos.
   Each repo records its template revision in `.template_ref`.
 
-The [build guide](https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/build.md) covers presets, dependency integration,
+The [build guide][build] covers presets, dependency integration,
 installation and tooling. Use `./bootstrap.sh` for fresh validation and preset build/test commands
 for incremental work.
 
 Every repo starts versioned at `0.1.0`, follows Semantic Versioning, and keeps its version in
 `project()`. Annotated `vX.Y.Z` tags identify releases on `master`; CI checks tag/version agreement.
-The [release procedure](https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/build.md#versioning) is maintained in the template.
+The [release procedure][versioning] is maintained in the template.
 
 ## 4. Base: Common definitions
 
@@ -148,7 +148,7 @@ Consumers of configuration types import
 `nom.config_types` and link `nom::config_types` from the `base` package. `json_config`,
 `toml_config` and `yaml_config` add mapping and loading for their respective formats;
 `spd_logger` uses the types directly in C++ configuration objects.
-See the [type guide](https://github.com/nomisma-labs/base/blob/master/docs/base/config_types.md).
+See the [type guide][config-types].
 
 With each new `base` release, update every repository that pins it, including consumers whose
 source needs no changes. Release dependents in dependency order and advance their consumers
@@ -177,13 +177,13 @@ policies and list the events without a final consumer, which the relay suppresse
 each route. An exception escaping event processing is fatal by policy. Metal supplies the
 typelist machinery inside the module; applications declare lists with `nom::type_list`.
 
-Start with **[How to understand Assembly/Relay applications](https://github.com/nomisma-labs/assembly/blob/master/docs/assembly/understanding_applications.md)**:
+Start with **[How to understand Assembly/Relay applications][assembly-guide]**:
 read the node list, then identify context services, event handlers, trait choices, configuration
 reads, and original event emitters.
 
 Assembly is the first library created from the template and exercises template-heavy module
-code. Review the [framework guide](https://github.com/nomisma-labs/assembly/blob/master/docs/assembly/framework.md) and
-[teaching tests](https://github.com/nomisma-labs/assembly/blob/master/docs/assembly/tests.md).
+code. Review the [framework guide][framework] and
+[teaching tests][assembly-tests].
 
 The repository includes the teaching suites
 `assembly`, `custom_traits`, `relay`, `complex_relay` and `delegate`, plus source/package
@@ -192,9 +192,9 @@ consumer checks. Validation records live with the component.
 ## 6. App Config
 
 The application configuration library has three format implementations:
-[json_config](https://github.com/nomisma-labs/json_config) based on JSON,
-[toml_config](https://github.com/nomisma-labs/toml_config) based on TOML, and
-[yaml_config](https://github.com/nomisma-labs/yaml_config) based on YAML. A project chooses one
+[json_config][json-config] based on JSON,
+[toml_config][toml-config] based on TOML, and
+[yaml_config][yaml-config] based on YAML. A project chooses one
 framework for its configuration. All three use the common C++ types from `base` and closely
 follow the same language concepts, tools and documentation structure. `nom_core` currently
 selects `json_config`; TOML and YAML remain outside the facade. Assembly and both loggers remain
@@ -225,7 +225,7 @@ flowchart LR
 
 `json_config` uses the common configuration types from `base`.
 
-The [jcfg language guide](https://github.com/nomisma-labs/json_config/blob/master/docs/json_config/jcfg.md)
+The [jcfg language guide][jcfg]
 defines layered configuration through worked examples. Four components support the complete
 JSON configuration workflow:
 
@@ -238,12 +238,12 @@ JSON configuration workflow:
 - **JSON/C++ mapping:** `NOM_JCONFIG` uses nlohmann/json with common C++ config types. Application
   structures own their validation. Macros stay in headers; reusable types and services use modules.
 
-The [component guides](https://github.com/nomisma-labs/json_config/blob/master/docs/json_config/README.md)
-document each part. The [md_capture example](https://github.com/nomisma-labs/json_config/blob/master/apps/md_capture/README.md)
+The [component guides][json-guides]
+document each part. The [md_capture example][capture-example]
 connects the language guide to C++ application code;
-[config_workflow_example](https://github.com/nomisma-labs/json_config/blob/master/apps/config_workflow_example/README.md)
+[config_workflow_example][config-workflow]
 covers generation, loading, `--check-config`, testing and installation. Tests exercise the full
-workflow and [native C++ consumers](https://github.com/nomisma-labs/json_config/blob/master/tests/integration/library_usage/README.md)
+workflow and [native C++ consumers][json-consumers]
 using both source integration and the installed package.
 
 ### toml_config
@@ -276,7 +276,7 @@ flowchart LR
 The TOML workflow uses `base` for configuration types, toml11 for TOML conversion, and
 Boost.Program_options for command-line parsing.
 
-The [tcfg language guide](https://github.com/nomisma-labs/toml_config/blob/master/docs/toml_config/tcfg.md)
+The [tcfg language guide][tcfg]
 maps the jcfg design to TOML. Four components support the complete workflow:
 
 - **Python generation:** `tcfggen.py` resolves inherited sections, literal imports, fragment
@@ -291,13 +291,13 @@ maps the jcfg design to TOML. Four components support the complete workflow:
   Omitted optional keys preserve C++ initializers; empty optionals serialize by omission.
   TOML has no null sentinel.
 
-The [component guides](https://github.com/nomisma-labs/toml_config/blob/master/docs/toml_config/README.md)
+The [component guides][toml-guides]
 follow the JSON framework's structure. Examples cover the full configuration workflow,
 application arguments alongside configuration options, and the larger `md_capture` configuration.
 The latter demonstrates configuration rather than operating an exchange capture service.
 Validation covers generation/build tests, application CLI checks, and
-[source and installed consumers](https://github.com/nomisma-labs/toml_config/blob/master/tests/integration/library_usage/README.md).
-The repository's [work list](https://github.com/nomisma-labs/toml_config/blob/master/TODO.md)
+[source and installed consumers][toml-consumers].
+The repository's [work list][toml-todo]
 records retained decisions, including the `sections` envelope and pointer addressing.
 
 ### yaml_config
@@ -334,9 +334,9 @@ Its C++ parser uses a compatibility overlay on fkYAML, and its Python generator 
 Dependency versions, the supported YAML profile and parser fixes are documented in the
 component guides and parser research below.
 Its first release is published; release history and validation records live in the repository.
-See the [component guides](https://github.com/nomisma-labs/yaml_config/blob/master/docs/yaml_config/README.md),
-[parser research](https://github.com/nomisma-labs/yaml_config/blob/master/docs/yaml_config/parser_research.md)
-and [work plan](https://github.com/nomisma-labs/yaml_config/blob/master/TODO.md).
+See the [component guides][yaml-guides],
+[parser research][yaml-parser]
+and [work plan][yaml-todo].
 
 ## 7. Logger
 
@@ -373,7 +373,7 @@ and flushing run synchronously on the calling thread. Each instance uses a singl
 spdlog sink; concurrent use of one instance is outside its contract. Configuration is ordinary
 C++ data using `base`, with console or file output and optional rotation. Its module is `nom.spd_logger`;
 macros stay in a header. Start with the
-[small example](https://github.com/nomisma-labs/spd_logger/blob/master/apps/logger_example/main.cpp).
+[small example][logger-example].
 
 ### trace_logger
 
@@ -410,3 +410,37 @@ external fmt library.
 A new core component is planned for reusable performance measurement of components and
 workflows. Its repository name, public API, dependencies and integration with `nom_core`
 remain to be defined. The framework is not part of the current core bundle.
+
+[memorandum]: ../memorandum.md
+[layers]: layers.md
+[toolchain]: toolchain-layer.md
+[nom-core]: https://github.com/nomisma-labs/nom_core
+[base]: https://github.com/nomisma-labs/base
+[assembly]: https://github.com/nomisma-labs/assembly
+[json-config]: https://github.com/nomisma-labs/json_config
+[spd-logger]: https://github.com/nomisma-labs/spd_logger
+[toml-config]: https://github.com/nomisma-labs/toml_config
+[yaml-config]: https://github.com/nomisma-labs/yaml_config
+[trace-logger]: https://github.com/nomisma-labs/trace_logger
+[licensing]: licensing.md
+[conventions]: https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/conventions.md
+[modules]: https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/build.md#modules
+[build]: https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/build.md
+[versioning]: https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/build.md#versioning
+[config-types]: https://github.com/nomisma-labs/base/blob/master/docs/base/config_types.md
+[assembly-guide]: https://github.com/nomisma-labs/assembly/blob/master/docs/assembly/understanding_applications.md
+[framework]: https://github.com/nomisma-labs/assembly/blob/master/docs/assembly/framework.md
+[assembly-tests]: https://github.com/nomisma-labs/assembly/blob/master/docs/assembly/tests.md
+[jcfg]: https://github.com/nomisma-labs/json_config/blob/master/docs/json_config/jcfg.md
+[json-guides]: https://github.com/nomisma-labs/json_config/blob/master/docs/json_config/README.md
+[capture-example]: https://github.com/nomisma-labs/json_config/blob/master/apps/md_capture/README.md
+[config-workflow]: https://github.com/nomisma-labs/json_config/blob/master/apps/config_workflow_example/README.md
+[json-consumers]: https://github.com/nomisma-labs/json_config/blob/master/tests/integration/library_usage/README.md
+[tcfg]: https://github.com/nomisma-labs/toml_config/blob/master/docs/toml_config/tcfg.md
+[toml-guides]: https://github.com/nomisma-labs/toml_config/blob/master/docs/toml_config/README.md
+[toml-consumers]: https://github.com/nomisma-labs/toml_config/blob/master/tests/integration/library_usage/README.md
+[toml-todo]: https://github.com/nomisma-labs/toml_config/blob/master/TODO.md
+[yaml-guides]: https://github.com/nomisma-labs/yaml_config/blob/master/docs/yaml_config/README.md
+[yaml-parser]: https://github.com/nomisma-labs/yaml_config/blob/master/docs/yaml_config/parser_research.md
+[yaml-todo]: https://github.com/nomisma-labs/yaml_config/blob/master/TODO.md
+[logger-example]: https://github.com/nomisma-labs/spd_logger/blob/master/apps/logger_example/main.cpp
