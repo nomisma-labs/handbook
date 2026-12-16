@@ -2,11 +2,10 @@
 
 Updated 12 November 2026.
 
-The [memorandum][architecture] places applications above the
-[component layer][components]. Applications depend on components and obtain
-[core components][core] transitively through those dependencies. An application
-composes components into an operational workflow and owns configuration, deployment, lifecycle
-policy and the interpretation of results.
+The [memorandum][architecture] places applications above the [component layer][components].
+Applications depend on components and obtain [core components][core] transitively through
+those dependencies. An application composes components into an operational workflow and owns
+configuration, deployment, lifecycle policy and the interpretation of results.
 
 ## Components and current status
 
@@ -27,9 +26,9 @@ historical analysis and replay.
 - **Location:** the [md_capture repository][md-capture].
 - **License:** SUL 1.0 is the selected distribution license; the current repository notices
   remain proprietary.
-- **Direct repository dependency:** [asio_comm][asio-comm],
-  pinned as the sole external submodule at `external/asio_comm`. Core libraries are supplied
-  transitively through that dependency.
+- **Direct repository dependency:** [asio_comm][asio-comm], pinned as the sole external
+  submodule at `external/asio_comm`. Core libraries are supplied transitively through
+  that dependency.
 
 [architecture]: ../memorandum.md#architecture-directory
 [components]: component-layer.md

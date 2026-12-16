@@ -6,9 +6,9 @@ Copyright belongs to **Alexey Tkachenko**. This document records the licensing p
 [memorandum][memorandum] for Nomisma components and their distributed products.
 
 The handbook itself is licensed under
-[Creative Commons Attribution 4.0 International (CC BY 4.0)][cc-by],
-except where otherwise noted; see its [license text][license]. The software repositories
-described here retain their own licenses under the policy below.
+[Creative Commons Attribution 4.0 International (CC BY 4.0)][cc-by], except where otherwise
+noted; see its [license text][license]. The software repositories described here retain their
+own licenses under the policy below.
 
 ## Licensing hierarchy
 
@@ -54,16 +54,15 @@ not yet have a repository-level license assignment.
 
 MIT is the chosen open-source license. It permits broad reuse, modification and distribution,
 including commercial use, subject to retaining the required copyright and permission notices.
-Use the [MIT license text][mit] with Alexey Tkachenko as the
-copyright holder for Nomisma-owned code.
+Use the [MIT license text][mit] with Alexey Tkachenko as the copyright holder for
+Nomisma-owned code.
 
 ## Sustainable Use License 1.0 distributions
 
-Use the [Sustainable Use License, Version 1.0][sul]
-for the selected domain-knowledge components. Its terms permit internal business use and
-non-commercial or personal use; providing the software to others is limited to free,
-non-commercial distribution, with notice and modification requirements. The full license text
-governs the permissions and restrictions.
+Use the [Sustainable Use License, Version 1.0][sul] for the selected domain-knowledge
+components. Its terms permit internal business use and non-commercial or personal use; providing
+the software to others is limited to free, non-commercial distribution, with notice and
+modification requirements. The full license text governs the permissions and restrictions.
 
 Describe this tier as **source available**. Its restrictions on use distinguish it from an
 open-source license, as explained in the [license author's documentation][sul-faq].
@@ -82,8 +81,8 @@ relicense published revisions. When preparing a distribution, align its license 
 notices and package metadata with the selected tier. Preserve the licenses and notices of
 third-party dependencies; a facade does not replace its dependencies' terms.
 
-The [packaging plan][packaging] covers source, native and Python delivery formats.
-The license choice applies to the distributed component across those formats.
+The [packaging plan][packaging] covers source, native and Python delivery formats. The license
+choice applies to the distributed component across those formats.
 
 ## Shared toolchain licensing
 
@@ -95,8 +94,7 @@ of that choice.
 Initialization makes the project license an explicit choice. Synchronization updates shared
 infrastructure and its MIT notice while preserving the project's license selection and
 repository-owned files. Generators and checks use the project selection; distributions retain
-the notices required by the material they include. The
-[creation guide][license-selection]
+the notices required by the material they include. The [creation guide][license-selection]
 documents the process and local validation without creating hosted test repositories.
 
 Adopting the MIT kit does not automatically relicense older template revisions, existing

@@ -2,7 +2,8 @@
 
 Updated 3 December 2026.
 
-Service layer introduces the notion of frontend and backend, it's built on top of application layer (e.g. see MD service below).
+Service layer introduces the notion of frontend and backend, it's built on top of application
+layer (e.g. see MD service below).
 
 ## Proposed market-data service
 

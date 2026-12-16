@@ -2,15 +2,15 @@
 
 Updated 16 December 2026.
 
-The [memorandum][architecture] places reusable runtime components
-above the [core layer][core]. Applications compose these components into
-workflows described in the [application layer][applications]. Component APIs, usage
-constraints and validation evidence live with their code.
+The [memorandum][architecture] places reusable runtime components above the
+[core layer][core]. Applications compose these components into workflows described in the
+[application layer][applications]. Component APIs, usage constraints and validation evidence
+live with their code.
 
 The selected distribution license for `asio_comm` and the planned `nom_services` repository is
-**Sustainable Use License 1.0 (SUL 1.0)**, under the [licensing plan][licensing].
-`asio_comm` records these source-available terms in its repository notices; `nom_services`
-remains planned. Future component repositories need an explicit selection.
+**Sustainable Use License 1.0 (SUL 1.0)**, under the [licensing plan][licensing]. `asio_comm`
+records these source-available terms in its repository notices; `nom_services` remains planned.
+Future component repositories need an explicit selection.
 
 ## Components and status
 
@@ -26,8 +26,9 @@ remains planned. Future component repositories need an explicit selection.
 | Application API facilities | Unassigned; repository undefined | Expose application commands, queries and event streams to external clients | Future work; protocol, interface style and framework remain undecided. |
 
 Additional components can join this layer as applications need them. Trading strategies and
-capture/storage policy belong to applications. Exchange-specific subscription semantics belong
-to feed adapters, including examples hosted in `asio_comm`, rather than its reusable transport API.
+capture/storage policy belong to applications. Exchange-specific subscription semantics
+belong to feed adapters, including examples hosted in `asio_comm`, rather than its
+reusable transport API.
 
 ## Communication: asio_comm
 
@@ -35,26 +36,25 @@ to feed adapters, including examples hosted in `asio_comm`, rather than its reus
 
 The `nom.asio_comm` module includes the following components.
 
-- [nom::asio_service][asio-service]
-  supplies the assembly context with an Asio I/O context and a timer factory.
-- [nom::web_socket][web-socket]:
-  TLS WebSocket lifecycle and events, validated parameters, message limits, connection deadlines,
-  automatic server-Ping replies and optional active/passive control-Ping monitoring.
-- [nom::https][https]:
-  asynchronous HTTP/1.1 over verified TLS, bounded request queuing and connection/request/shutdown
-  deadlines. One request/response exchange is active at a time.
-- [nom::timer][timer]:
-  one-shot monotonic scheduling with generation-safe cancellation/rearming and move support.
+- [nom::asio_service][asio-service] supplies the assembly context with an Asio I/O context
+  and a timer factory.
+- [nom::web_socket][web-socket]: TLS WebSocket lifecycle and events, validated parameters,
+  message limits, connection deadlines, automatic server-Ping replies and optional
+  active/passive control-Ping monitoring.
+- [nom::https][https]: asynchronous HTTP/1.1 over verified TLS, bounded request queuing and
+  connection/request/shutdown deadlines. One request/response exchange is active at a time.
+- [nom::timer][timer]: one-shot monotonic scheduling with generation-safe cancellation/rearming
+  and move support.
 
 Protocol state machines make completion, failure, cancellation and ownership transitions
 explicit. Public client `close()` is silent and immediate. WebSocket sends currently block the
 calling thread; HTTPS sends use the asynchronous queue. Calls and callbacks must be serialized
 within the component's execution domain. The library does not create an application worker pool.
 
-The source repository composition is shown below. `nom_core` supplies
-the core component targets; `asio_comm` still links the targets it uses explicitly, and installed
-packages find those component packages directly. `json_config` comes with the facade but is not
-used by the communication library.
+The source repository composition is shown below. `nom_core` supplies the core component
+targets; `asio_comm` still links the targets it uses explicitly, and installed packages find
+those component packages directly. `json_config` comes with the facade but is not used by the
+communication library.
 
 ```mermaid
 flowchart LR
@@ -68,29 +68,26 @@ flowchart LR
     comm --> threads["System thread support"]
 ```
 
-The [toolchain layer][toolchain], currently implemented by `cmake_template`,
-supplies the shared CMake kit and validation tools. Assembly/relay composes example applications
-and routes events synchronously. Its routing does not schedule work or transfer ownership
-across threads.
+The [toolchain layer][toolchain], currently implemented by `cmake_template`, supplies the shared
+CMake kit and validation tools. Assembly/relay composes example applications and routes events
+synchronously. Its routing does not schedule work or transfer ownership across threads.
 
-The [examples][examples] include
-20 market-data feeders and 19 WebSocket/HTTPS symbol providers, with API references and
-explicit Assembly/relay integration. These are integration examples, not complete capture
-services. Exchange adapters own application heartbeats, subscriptions, payload interpretation
-and useful-data freshness; an application owns reconnection and persistence policy.
+The [examples][examples] include 20 market-data feeders and 19 WebSocket/HTTPS symbol providers,
+with API references and explicit Assembly/relay integration. These are integration examples,
+not complete capture services. Exchange adapters own application heartbeats, subscriptions,
+payload interpretation and useful-data freshness; an application owns reconnection and
+persistence policy.
 
 Local build and source/installed-consumer checks cover dependency integration. Detailed test
-results and [saved live checks][connectivity]
-belong with the repository. Short connectivity checks do not establish sustained availability,
-lossless capture, private-feed or order-execution readiness.
+results and [saved live checks][connectivity] belong with the repository. Short connectivity
+checks do not establish sustained availability, lossless capture, private-feed or
+order-execution readiness.
 
-Remaining communication work is tracked in the repository's
-[work plan][work-plan]
-and [WebSocket stages][websocket-stages]:
-long-running Ping/network-loss validation, close-timeout coverage, the exception audit,
-HTTP sending enhancements and optional transport choices. The
-[backlog][backlog] also tracks future CI/CD
-connectivity checks and a possible GitHub results dashboard.
+Remaining communication work is tracked in the repository's [work plan][work-plan] and
+[WebSocket stages][websocket-stages]: long-running Ping/network-loss validation, close-timeout
+coverage, the exception audit, HTTP sending enhancements and optional transport choices. The
+[backlog][backlog] also tracks future CI/CD connectivity checks and a possible GitHub
+results dashboard.
 
 The source links above use the implemented [src/ layout][layout].
 
@@ -98,40 +95,37 @@ The source links above use the implemented [src/ layout][layout].
 
 `nom.app` defines the lifecycle events shared by application nodes. `config_owner` validates
 the application configuration before the nodes are constructed and makes it available
-through `ctx.cfg()`. [app_control][app-control]
-coordinates startup, periodic health checks, timed exit and shutdown.
+through `ctx.cfg()`. [app_control][app-control] coordinates startup, periodic health checks,
+timed exit and shutdown.
 
 ## Market-data recording (`md`)
 
 `nom.md` defines `nom::event::market_data`, the raw message and receive timestamp
-(`recv_ts`) shared by live capture and replay. During capture, `md_sink` passes each
-message to [md_logger][md-logger],
-which copies the payload for a writer thread. `md_session_store` writes hourly files
-and maintains the session index used for replay.
+(`recv_ts`) shared by live capture and replay. During capture, `md_sink` passes each message to
+[md_logger][md-logger], which copies the payload for a writer thread. `md_session_store` writes
+hourly files and maintains the session index used for replay.
 
 ## Feed handling (`feed_handler`)
 
-`nom.market` defines symbols and instruments. `nom.feed_handler` turns raw exchange
-messages into depth, ticker and trade events. In the
-[okx_feeder example][okx-feeder],
-`file_feeder` merges per-instrument recordings by receive time. The OKX parser decodes
-each row and exposes its exchange timestamp (`orig_ts`) through `ctx.feed_data()`.
-The order book builder maintains a native book for each instrument and can emit the
-level updates needed to reconstruct a second book for validation.
+`nom.market` defines symbols and instruments. `nom.feed_handler` turns raw exchange messages
+into depth, ticker and trade events. In the [okx_feeder example][okx-feeder], `file_feeder`
+merges per-instrument recordings by receive time. The OKX parser decodes each row and exposes
+its exchange timestamp (`orig_ts`) through `ctx.feed_data()`. The order book builder maintains
+a native book for each instrument and can emit the level updates needed to reconstruct a second
+book for validation.
 
 ## Simulation time (`simulator`)
 
-`nom.simulator` provides the `nom::sim::time_service` assembly node. Other nodes read
-simulation time through `ctx.current_time()` and create timers through `ctx.create_timer()`.
-Each timer created this way manages one event in the service's `event_scheduler`.
-The timer retains its callback across cancellation and expiry until the node replaces it.
-The scheduler runs callbacks as simulation time advances.
+`nom.simulator` provides the `nom::sim::time_service` assembly node. Other nodes read simulation
+time through `ctx.current_time()` and create timers through `ctx.create_timer()`. Each timer
+created this way manages one event in the service's `event_scheduler`. The timer retains its
+callback across cancellation and expiry until the node replaces it. The scheduler runs callbacks
+as simulation time advances.
 
-In [sim_okx_feeder][sim-okx-feeder],
-`orig_time_catcher` passes each row's exchange timestamp to the time service before
-forwarding the row to the order book builder. Timers due earlier run first. Rows at a
-timer's deadline take precedence over that timer. A late row is processed at the current
-simulation time without moving the clock backwards.
+In [sim_okx_feeder][sim-okx-feeder], `orig_time_catcher` passes each row's exchange timestamp
+to the time service before forwarding the row to the order book builder. Timers due earlier run
+first. Rows at a timer's deadline take precedence over that timer. A late row is processed at
+the current simulation time without moving the clock backwards.
 
 ## Future execution and multithreading components
 

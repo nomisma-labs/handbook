@@ -2,14 +2,14 @@
 
 Updated 11 November 2026.
 
-The **toolchain layer** provides the tools and conventions used to create, build, test and
-distribute Nomisma components. Its current implementation is the
-[cmake_template][cmake-template] repository. The layer name
-describes its responsibility: its implementation may later change or span several repositories.
+The **toolchain layer** provides the tools and conventions used to create,
+build, test and distribute Nomisma components. Its current implementation is the
+[cmake_template][cmake-template] repository. The layer name describes its responsibility: its
+implementation may later change or span several repositories.
 
-It supports the [core][core], [component][components] and
-[application][applications] layers. See [Layers and integration boundaries][layers]
-for the distinction between tooling support and library dependencies.
+It supports the [core][core], [component][components] and [application][applications] layers.
+See [Layers and integration boundaries][layers] for the distinction between tooling support and
+library dependencies.
 
 ## Responsibilities
 
@@ -22,23 +22,25 @@ for the distinction between tooling support and library dependencies.
 | Shared evolution | Kit synchronization and experiments that establish changes to the supported toolchain |
 
 Each component repository chooses its targets, dependencies, configuration and release version.
-The `nom_core` facade selects compatible core components; `nom_services` remains planned.
-Shared adapters are intended to live in their respective facade repositories. The toolchain
-supplies the mechanisms they use; it does not choose their component sets or own application behavior.
+The `nom_core` facade selects compatible core components; `nom_services` remains planned. Shared
+adapters are intended to live in their respective facade repositories. The toolchain supplies
+the mechanisms they use; it does not choose their component sets or own application behavior.
 
 ## Current implementation: cmake_template
 
 **License: MIT.** See the [licensing plan][kit-license].
 
-`cmake_template` supplies a repository skeleton and a shared kit. The kit includes CMake helpers,
-presets, checks, CI workflows and documentation. New repositories receive copies of these files;
-later synchronization transfers updates and records the template revision in `.template_ref`.
-`cmake_template` is not linked into applications or added as a runtime dependency.
+`cmake_template` supplies a repository skeleton and a shared kit. The kit includes CMake
+helpers, presets, checks, CI workflows and documentation. New repositories receive copies
+of these files; later synchronization transfers updates and records the template revision
+in `.template_ref`. `cmake_template` is not linked into applications or added as a
+runtime dependency.
 
 The repository also provides a lab for changes that affect multiple components. Its example
-module exercises native C++ modules, partitions, implementation units and third-party boundaries.
-Tests cover source and installed-package consumption, app selection and installation relocation.
-Example dependencies exercise those features; each derived repository declares its own dependencies.
+module exercises native C++ modules, partitions, implementation units and third-party
+boundaries. Tests cover source and installed-package consumption, app selection and installation
+relocation. Example dependencies exercise those features; each derived repository declares
+its own dependencies.
 
 ```mermaid
 flowchart LR
@@ -63,8 +65,8 @@ through kit synchronization. A change that also affects component code requires 
 migration of that code and its tests. Compiler or language-standard upgrades should be validated
 in the lab before changing the shared baseline.
 
-The agreed [repository layout][layout] uses `src/<component>/` for library
-sources in every code layer. Documentation remains in `docs/<repo>/` and tools in `tools/<repo>/`.
+The agreed [repository layout][layout] uses `src/<component>/` for library sources in
+every code layer. Documentation remains in `docs/<repo>/` and tools in `tools/<repo>/`.
 The template implements this convention. The bundled core components, JSON/TOML/YAML
 configuration frameworks, `asio_comm` and `md_capture` use it. `trace_logger` still uses `core/`
 and an older kit. Its migration requires repository-owned source and CMake changes alongside
@@ -79,28 +81,24 @@ Local validation, hosted CI results and published images are separate evidence o
 
 Packaging mechanisms and generic access to private build dependencies belong here. Component
 repositories choose package contents and audience. The [memorandum][memorandum] and
-[licensing plan][licensing] define MIT, SUL 1.0 and proprietary distribution. The
-template and copied kit use MIT, independently of the consuming project's license. One
-template supports all three project choices; initialization selects the project terms and
-synchronization preserves that selection. Distributions include the relevant project,
-toolchain and dependency notices. Public CI images should contain public tools, while private
-dependency access is configured separately.
+[licensing plan][licensing] define MIT, SUL 1.0 and proprietary distribution. The template and
+copied kit use MIT, independently of the consuming project's license. One template supports
+all three project choices; initialization selects the project terms and synchronization
+preserves that selection. Distributions include the relevant project, toolchain and dependency
+notices. Public CI images should contain public tools, while private dependency access is
+configured separately.
 
 Cross-repository decisions and plans live in this handbook. Component APIs and operational
-guides live with their code. The toolchain supplies shared conventions and recipes, and
-changes to shared behavior should include the corresponding documentation updates.
+guides live with their code. The toolchain supplies shared conventions and recipes, and changes
+to shared behavior should include the corresponding documentation updates.
 
 ## Guides and planned work
 
-- [Create a repository][new-repo]
-  and [synchronize its kit][sync].
-- [Build and toolchain guide][build],
-  [code recipes][guide] and
-  [conventions][conventions].
+- [Create a repository][new-repo] and [synchronize its kit][sync].
+- [Build and toolchain guide][build], [code recipes][guide] and [conventions][conventions].
 - [Toolchain backlog][backlog], [implementation reference][template-reference]
   and [packaging plan][packaging].
-- [Lab findings][lab]
-  and [release history][changelog].
+- [Lab findings][lab] and [release history][changelog].
 
 [cmake-template]: https://github.com/nomisma-labs/cmake_template
 [core]: core-layer.md

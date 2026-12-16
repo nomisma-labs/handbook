@@ -2,19 +2,19 @@
 
 Reviewed 11 November 2026.
 
-Status: work in progress. Native C++ source, libraries and applications are the core distribution
-channels; Python packages provide an additional interface. The [memorandum][memorandum]
-defines project intent and component independence; the [licensing plan][licensing]
-records the selected MIT, SUL 1.0 and proprietary tiers; the
+Status: work in progress. Native C++ source, libraries and applications are the
+core distribution channels; Python packages provide an additional interface. The
+[memorandum][memorandum] defines project intent and component independence; the
+[licensing plan][licensing] records the selected MIT, SUL 1.0 and proprietary tiers; the
 [toolchain layer][toolchain] defines shared build and delivery infrastructure.
 
 ## Scope and ownership
 
-The toolchain layer, currently implemented by
-[cmake_template][cmake-template] (**MIT**), owns the build, dependency,
-installation, packaging and validation mechanisms for every channel. Derived repositories
-choose their targets, dependencies, package contents and audience through that framework.
-Missing mechanisms are implemented and tested in the template before adoption elsewhere.
+The toolchain layer, currently implemented by [cmake_template][cmake-template] (**MIT**), owns
+the build, dependency, installation, packaging and validation mechanisms for every channel.
+Derived repositories choose their targets, dependencies, package contents and audience
+through that framework. Missing mechanisms are implemented and tested in the template before
+adoption elsewhere.
 
 Component libraries remain independently usable from C++. Facade and system repositories
 assemble a compatible selection of components. `nom_core` currently pins `base`, `assembly`,
@@ -48,8 +48,9 @@ Application distributions contain executables, required packaged shared librarie
 configuration files. Existing install rules collect app configuration and provide relative
 runtime-library paths. The template already tests a relocated executable with transitive shared
 libraries after deleting its build tree, and a relocated module package consumed after deleting
-its source and build trees. Application releases still need checks of their complete delivered
-layout, including configuration. Required system libraries remain part of the deployment contract.
+its source and build trees. Application releases still need checks of their complete
+delivered layout, including configuration. Required system libraries remain part of the
+deployment contract.
 
 Turning these installed layouts into release archives or OS packages, and publishing them,
 requires additional shared release mechanisms. Installation support alone does not complete
@@ -64,24 +65,22 @@ to ordinary C++ builds. Packaging does not define the binding API.
 The fixture is implemented: scikit-build-core drives CMake, `nom_python_module` installs an
 extension and declared runtime libraries, and tests exercise source-built and imported libraries
 from installed wheels after removing their original native artifacts. The `ci-template` workflow
-includes these checks; this describes its configuration, not a verified hosted run.
-Packaging tools use a separate pinned environment and ordinary bootstrap builds leave wheel
-tests disabled unless explicitly enabled.
-Repository initialization removes the example and retains reusable support. Operational
-instructions live in the [template build guide][wheels].
+includes these checks; this describes its configuration, not a verified hosted run. Packaging
+tools use a separate pinned environment and ordinary bootstrap builds leave wheel tests disabled
+unless explicitly enabled. Repository initialization removes the example and retains reusable
+support. Operational instructions live in the [template build guide][wheels].
 
 ## Compatibility and audiences
 
-The [template build guide][toolchain-requirements]
-records supported operating systems, compilers, standard libraries, CMake and Python environments.
-Release validation records the exact toolchain packages used; compiler major versions alone do
-not establish reproducibility. Binary releases identify tested CPU, OS/runtime and compiler
-compatibility; wheels also identify interpreter compatibility. Broader portability requires
-validation.
+The [template build guide][toolchain-requirements] records supported operating systems,
+compilers, standard libraries, CMake and Python environments. Release validation records the
+exact toolchain packages used; compiler major versions alone do not establish reproducibility.
+Binary releases identify tested CPU, OS/runtime and compiler compatibility; wheels also identify
+interpreter compatibility. Broader portability requires validation.
 
-Private, public and client distribution are audience choices across all three channels.
-General low-level products use MIT; repositories containing more domain knowledge use
-Sustainable Use License 1.0; distinctive know-how, including `trace_logger`, remains proprietary.
+Private, public and client distribution are audience choices across all three channels. General
+low-level products use MIT; repositories containing more domain knowledge use Sustainable
+Use License 1.0; distinctive know-how, including `trace_logger`, remains proprietary.
 SUL products are source available. Private development material and internal tooling can remain
 outside the delivered product, whose license notices and metadata must match its chosen tier.
 Copyright belongs to Alexey Tkachenko. See the [licensing plan][licensing] for scope.
@@ -98,9 +97,9 @@ workflows and client variants remain to be defined.
 - **Source:** build a separate consumer from pinned sources and exercise the public API.
 - **Native:** build a consumer against an installed CMake package; run an installed application
   with its configuration and packaged libraries after relocation, without the original build.
-- **Python:** install the final wheel into a clean environment and call the C++ API, with original
-  native artifacts unavailable; check metadata and runtime contents. Wheel installation requires
-  no compiler, and ordinary C++ builds require no Python packaging tools.
+- **Python:** install the final wheel into a clean environment and call the C++ API, with
+  original native artifacts unavailable; check metadata and runtime contents. Wheel installation
+  requires no compiler, and ordinary C++ builds require no Python packaging tools.
 - **Shared framework:** verify repository initialization and synchronization retain reusable
   mechanisms without restoring examples. Record the toolchain and dependency versions tested.
 

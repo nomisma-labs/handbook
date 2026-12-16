@@ -1,13 +1,13 @@
 # Core layer: Common types, composition, configuration, logging and performance measurement
 
-Core facade, component status, licensing and performance measurement plan updated
-11 November 2026. Component repositories own dependency pins, release history, detailed APIs
-and validation records; this document describes their roles and integration boundaries.
+Core facade, component status, licensing and performance measurement plan updated 11 November
+2026. Component repositories own dependency pins, release history, detailed APIs and validation
+records; this document describes their roles and integration boundaries.
 
 The [memorandum][memorandum] records intent and platform decisions. This roadmap tracks
 component status and remaining work; operational guidance lives in the component repos.
-The [layer overview][layers] defines ownership and integration boundaries.
-Build infrastructure belongs to the separate [toolchain layer][toolchain].
+The [layer overview][layers] defines ownership and integration boundaries. Build infrastructure
+belongs to the separate [toolchain layer][toolchain].
 
 ## 1. Components and current status
 
@@ -28,21 +28,20 @@ The table distinguishes facade membership, independently developed components an
 The [licensing policy][licensing] selects MIT for general core products, including the
 configuration alternatives and the `nom_core` facade. `trace_logger` remains proprietary as
 an explicit know-how exception. The existing MIT core repositories now record these terms
-in their license notices; the performance measurement framework remains planned.
-Gray diagram styling indicates absence from `nom_core`, independently of licensing.
+in their license notices; the performance measurement framework remains planned. Gray diagram
+styling indicates absence from `nom_core`, independently of licensing.
 
 Each trading system has a container repository that selects compatible component versions.
 Repository creation, shared-kit updates and infrastructure experiments belong to the
-[toolchain layer][toolchain]. `cmake_template` currently provides that tooling to all
-code layers through copied and synchronized kit files.
+[toolchain layer][toolchain]. `cmake_template` currently provides that tooling to all code
+layers through copied and synchronized kit files.
 
 ### Library dependencies between repositories
 
 Arrows point from a repository to the repository it depends on. `nom_core` is the facade for
-its four associated repositories. Gray nodes are core components outside the current
-`nom_core` bundle; the dashed border marks the planned performance measurement framework.
-This overview shows only Nomisma dependencies; each repository section below adds its
-external dependencies.
+its four associated repositories. Gray nodes are core components outside the current `nom_core`
+bundle; the dashed border marks the planned performance measurement framework. This overview
+shows only Nomisma dependencies; each repository section below adds its external dependencies.
 
 ```mermaid
 flowchart TB
@@ -75,9 +74,9 @@ configuration and logging. The two logger repositories have distinct APIs and ma
 `nom_core` provides one repository dependency for consumers of its selected core components.
 It declares all four pins before loading them through FetchContent, so shared dependencies
 resolve to the selected versions. The component repositories retain their own APIs and do
-not depend back on the facade. The template supplies the shared build mechanisms.
-An enclosing project can override the facade's defaults by declaring the shared dependencies
-first. Exact pins are recorded by the facade's Git submodules and build declarations.
+not depend back on the facade. The template supplies the shared build mechanisms. An enclosing
+project can override the facade's defaults by declaring the shared dependencies first. Exact
+pins are recorded by the facade's Git submodules and build declarations.
 
 The current facade provides source dependency integration. Consumers still link the component
 targets they use; installed components retain their own packages. An umbrella C++ module,
@@ -85,8 +84,8 @@ library target and installed `nom_core` package are not yet defined. Shared adap
 composition, configuration and logging belong in this repository as their contracts are agreed.
 
 In the local diagrams below, solid arrows show library dependencies and dashed arrows identify
-tests, tooling, build setup or example-only use. Shared build tools (CMake, Ninja, compilers and kit
-scripts) and the C++ standard library are omitted.
+tests, tooling, build setup or example-only use. Shared build tools (CMake, Ninja, compilers and
+kit scripts) and the C++ standard library are omitted.
 
 ## 2. Conventions
 
@@ -95,14 +94,14 @@ Use `nom` as the root namespace, `nom_` for shared prefixes, and standard-librar
 namespace hierarchies are independent: `nom.assembly` exposes its API directly in `nom`.
 
 Nomisma declarations live in native module interfaces and partitions; compiled definitions use
-implementation units. Apps and tests import the library's primary module. Macros stay in headers;
-third-party dependencies use a tested module wrapper or header boundary. The shared kit
-now supports `import std;`; use the current module rules linked below for implementation details.
+implementation units. Apps and tests import the library's primary module. Macros stay in
+headers; third-party dependencies use a tested module wrapper or header boundary. The
+shared kit now supports `import std;`; use the current module rules linked below for
+implementation details.
 
-The canonical [conventions][conventions] define naming, file layout,
-target names and enforcement. The [module rules][modules]
-cover composition and dependency boundaries. Every source file carries the SPDX comments from
-the memorandum.
+The canonical [conventions][conventions] define naming, file layout, target names and
+enforcement. The [module rules][modules] cover composition and dependency boundaries. Every
+source file carries the SPDX comments from the memorandum.
 
 ## 3. Build and dependency rules
 
@@ -119,13 +118,12 @@ the memorandum.
 - Keep shared infrastructure changes in `cmake_template`, then synchronize derived repos.
   Each repo records its template revision in `.template_ref`.
 
-The [build guide][build] covers presets, dependency integration,
-installation and tooling. Use `./bootstrap.sh` for fresh validation and preset build/test commands
-for incremental work.
+The [build guide][build] covers presets, dependency integration, installation and tooling. Use
+`./bootstrap.sh` for fresh validation and preset build/test commands for incremental work.
 
 Every repo starts versioned at `0.1.0`, follows Semantic Versioning, and keeps its version in
-`project()`. Annotated `vX.Y.Z` tags identify releases on `master`; CI checks tag/version agreement.
-The [release procedure][versioning] is maintained in the template.
+`project()`. Annotated `vX.Y.Z` tags identify releases on `master`; CI checks tag/version
+agreement. The [release procedure][versioning] is maintained in the template.
 
 ## 4. Base: Common definitions
 
@@ -142,12 +140,11 @@ flowchart LR
     base -. "tests" .-> catch2
 ```
 
-`base` provides configuration types, enum and forced-inlining macros, and the `nom.util` module.
-Link `nom::util` for URLs, home-prefix expansion, and plain or gzip file streams.
-Consumers of configuration types import
-`nom.config_types` and link `nom::config_types` from the `base` package. `json_config`,
-`toml_config` and `yaml_config` add mapping and loading for their respective formats;
-`spd_logger` uses the types directly in C++ configuration objects.
+`base` provides configuration types, enum and forced-inlining macros, and the `nom.util`
+module. Link `nom::util` for URLs, home-prefix expansion, and plain or gzip file streams.
+Consumers of configuration types import `nom.config_types` and link `nom::config_types` from
+the `base` package. `json_config`, `toml_config` and `yaml_config` add mapping and loading for
+their respective formats; `spd_logger` uses the types directly in C++ configuration objects.
 See the [type guide][config-types].
 
 With each new `base` release, update every repository that pins it, including consumers whose
@@ -177,28 +174,26 @@ policies and list the events without a final consumer, which the relay suppresse
 each route. An exception escaping event processing is fatal by policy. Metal supplies the
 typelist machinery inside the module; applications declare lists with `nom::type_list`.
 
-Start with **[How to understand Assembly/Relay applications][assembly-guide]**:
-read the node list, then identify context services, event handlers, trait choices, configuration
-reads, and original event emitters.
+Start with **[How to understand Assembly/Relay applications][assembly-guide]**: read the node
+list, then identify context services, event handlers, trait choices, configuration reads, and
+original event emitters.
 
 Assembly is the first library created from the template and exercises template-heavy module
-code. Review the [framework guide][framework] and
-[teaching tests][assembly-tests].
+code. Review the [framework guide][framework] and [teaching tests][assembly-tests].
 
-The repository includes the teaching suites
-`assembly`, `custom_traits`, `relay`, `complex_relay` and `delegate`, plus source/package
-consumer checks. Validation records live with the component.
+The repository includes the teaching suites `assembly`, `custom_traits`, `relay`,
+`complex_relay` and `delegate`, plus source/package consumer checks. Validation records live
+with the component.
 
 ## 6. App Config
 
 The application configuration library has three format implementations:
-[json_config][json-config] based on JSON,
-[toml_config][toml-config] based on TOML, and
-[yaml_config][yaml-config] based on YAML. A project chooses one
-framework for its configuration. All three use the common C++ types from `base` and closely
-follow the same language concepts, tools and documentation structure. `nom_core` currently
-selects `json_config`; TOML and YAML remain outside the facade. Assembly and both loggers remain
-independent of the configuration implementations.
+[json_config][json-config] based on JSON, [toml_config][toml-config] based on TOML, and
+[yaml_config][yaml-config] based on YAML. A project chooses one framework for its configuration.
+All three use the common C++ types from `base` and closely follow the same language concepts,
+tools and documentation structure. `nom_core` currently selects `json_config`; TOML and YAML
+remain outside the facade. Assembly and both loggers remain independent of the configuration
+implementations.
 
 ### json_config
 
@@ -225,25 +220,23 @@ flowchart LR
 
 `json_config` uses the common configuration types from `base`.
 
-The [jcfg language guide][jcfg]
-defines layered configuration through worked examples. Four components support the complete
-JSON configuration workflow:
+The [jcfg language guide][jcfg] defines layered configuration through worked examples. Four
+components support the complete JSON configuration workflow:
 
 - **Python generation:** `jcfggen.py` assembles inherited sections and imported fragments into
   ordinary JSON files.
-- **Build integration:** the shared kit collects source configs; json_config supplies generation,
-  per-section tests, cleanup and config installation helpers.
+- **Build integration:** the shared kit collects source configs; json_config supplies
+  generation, per-section tests, cleanup and config installation helpers.
 - **C++ location and loading:** applications resolve a config file, apply runtime variables and
   command-line overrides, then map and validate the configuration.
-- **JSON/C++ mapping:** `NOM_JCONFIG` uses nlohmann/json with common C++ config types. Application
-  structures own their validation. Macros stay in headers; reusable types and services use modules.
+- **JSON/C++ mapping:** `NOM_JCONFIG` uses nlohmann/json with common C++ config types.
+  Application structures own their validation. Macros stay in headers; reusable types and
+  services use modules.
 
-The [component guides][json-guides]
-document each part. The [md_capture example][capture-example]
-connects the language guide to C++ application code;
-[config_workflow_example][config-workflow]
-covers generation, loading, `--check-config`, testing and installation. Tests exercise the full
-workflow and [native C++ consumers][json-consumers]
+The [component guides][json-guides] document each part. The
+[md_capture example][capture-example] connects the language guide to C++ application code;
+[config_workflow_example][config-workflow] covers generation, loading, `--check-config`, testing
+and installation. Tests exercise the full workflow and [native C++ consumers][json-consumers]
 using both source integration and the installed package.
 
 ### toml_config
@@ -276,28 +269,26 @@ flowchart LR
 The TOML workflow uses `base` for configuration types, toml11 for TOML conversion, and
 Boost.Program_options for command-line parsing.
 
-The [tcfg language guide][tcfg]
-maps the jcfg design to TOML. Four components support the complete workflow:
+The [tcfg language guide][tcfg] maps the jcfg design to TOML. Four components support the
+complete workflow:
 
 - **Python generation:** `tcfggen.py` resolves inherited sections, literal imports, fragment
   pointers, merge/delete/override instructions and generation variables into ordinary TOML.
 - **Build integration:** the shared kit collects configs; `nom_tcfg_generate()` and
   `nom_tcfg_test()` add generation, per-section checks, cleanup and installation checks.
-- **C++ location and loading:** `nom::tcfg::load_config()` locates and parses the file, substitutes
-  runtime variables, applies ordered overrides, maps the values and calls root validation.
-  `--check-config` supports full, view and silent output modes.
+- **C++ location and loading:** `nom::tcfg::load_config()` locates and parses the file,
+  substitutes runtime variables, applies ordered overrides, maps the values and calls root
+  validation. `--check-config` supports full, view and silent output modes.
 - **TOML/C++ mapping:** `NOM_TCONFIG` and `NOM_TCONFIG_ENUM` supply checked numeric conversions,
   nested defaults, optional members, containers, custom converters and explicit enum names.
   Omitted optional keys preserve C++ initializers; empty optionals serialize by omission.
   TOML has no null sentinel.
 
-The [component guides][toml-guides]
-follow the JSON framework's structure. Examples cover the full configuration workflow,
-application arguments alongside configuration options, and the larger `md_capture` configuration.
-The latter demonstrates configuration rather than operating an exchange capture service.
-Validation covers generation/build tests, application CLI checks, and
-[source and installed consumers][toml-consumers].
-The repository's [work list][toml-todo]
+The [component guides][toml-guides] follow the JSON framework's structure. Examples cover the
+full configuration workflow, application arguments alongside configuration options, and the
+larger `md_capture` configuration. The latter demonstrates configuration rather than operating
+an exchange capture service. Validation covers generation/build tests, application CLI checks,
+and [source and installed consumers][toml-consumers]. The repository's [work list][toml-todo]
 records retained decisions, including the `sections` envelope and pointer addressing.
 
 ### yaml_config
@@ -329,13 +320,11 @@ flowchart LR
 
 `yaml_config` adds the `ycfg` language, Python generation, CMake generation and deployment
 helpers, a C++ loader, and native fkYAML mappings. It follows the configuration framework
-structure used by JSON and TOML, with shared value types from `base`.
-Its C++ parser uses a compatibility overlay on fkYAML, and its Python generator uses PyYAML.
-Dependency versions, the supported YAML profile and parser fixes are documented in the
-component guides and parser research below.
-Its first release is published; release history and validation records live in the repository.
-See the [component guides][yaml-guides],
-[parser research][yaml-parser]
+structure used by JSON and TOML, with shared value types from `base`. Its C++ parser uses a
+compatibility overlay on fkYAML, and its Python generator uses PyYAML. Dependency versions,
+the supported YAML profile and parser fixes are documented in the component guides and parser
+research below. Its first release is published; release history and validation records live
+in the repository. See the [component guides][yaml-guides], [parser research][yaml-parser]
 and [work plan][yaml-todo].
 
 ## 7. Logger
@@ -366,13 +355,13 @@ flowchart LR
     logger -. "tests" .-> catch2
 ```
 
-`spd_logger` provides the owning `nom::logger`, global `nom::main_logger`, and `LDEBUG`, `LINFO`,
-`LWARN`, `LERROR` and `LALWAYS` macros. `NOM_LOG` and `NOM_LOG_NOEXCEPT` accept an explicit logger.
-The global wrapper exists before `main()` and starts empty; initialize it before use. Output
-and flushing run synchronously on the calling thread. Each instance uses a single-threaded
-spdlog sink; concurrent use of one instance is outside its contract. Configuration is ordinary
-C++ data using `base`, with console or file output and optional rotation. Its module is `nom.spd_logger`;
-macros stay in a header. Start with the
+`spd_logger` provides the owning `nom::logger`, global `nom::main_logger`, and `LDEBUG`,
+`LINFO`, `LWARN`, `LERROR` and `LALWAYS` macros. `NOM_LOG` and `NOM_LOG_NOEXCEPT` accept
+an explicit logger. The global wrapper exists before `main()` and starts empty; initialize
+it before use. Output and flushing run synchronously on the calling thread. Each instance
+uses a single-threaded spdlog sink; concurrent use of one instance is outside its
+contract. Configuration is ordinary C++ data using `base`, with console or file output and
+optional rotation. Its module is `nom.spd_logger`; macros stay in a header. Start with the
 [small example][logger-example].
 
 ### trace_logger
@@ -398,10 +387,10 @@ flowchart LR
 ```
 
 `trace_logger` remains a prototype: the trace-capture implementation lives in
-`apps/trace_logger/trace_logger.h`, while `core/trace_logger/` supplies its current library module
-and logging support. It has not adopted the current `src/` layout or `import std` toolchain.
-Both logger repositories pin spdlog and fmt independently, with spdlog configured to use the
-external fmt library.
+`apps/trace_logger/trace_logger.h`, while `core/trace_logger/` supplies its current library
+module and logging support. It has not adopted the current `src/` layout or `import std`
+toolchain. Both logger repositories pin spdlog and fmt independently, with spdlog configured to
+use the external fmt library.
 
 ## 8. Performance measurement framework
 

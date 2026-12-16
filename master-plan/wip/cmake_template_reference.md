@@ -5,19 +5,18 @@ Reviewed 11 November 2026.
 **Repository license: MIT.** The shared toolchain supports independently licensed projects
 under the [licensing plan][kit-license].
 
-Supporting detail for the [improvement review][backlog]. The review sets priorities;
-this note preserves examples and reasoning. Proposed tooling options below are candidates to evaluate,
+Supporting detail for the [improvement review][backlog]. The review sets priorities; this note
+preserves examples and reasoning. Proposed tooling options below are candidates to evaluate,
 not features already enabled.
 
-Source links use the [src/ layout][layout]. Source moves in a derived
-repository are separate from kit synchronization.
+Source links use the [src/ layout][layout]. Source moves in a derived repository are separate
+from kit synchronization.
 
 ## Warning examples
 
-The current [warning helper][warnings] enables
-`-Wall -Wextra -Wpedantic` on owned compiled targets. Extend it in small groups, using the
-[cpp-best-practices warning configuration][cpp-warnings]
-as an implementation reference:
+The current [warning helper][warnings] enables `-Wall -Wextra -Wpedantic`
+on owned compiled targets. Extend it in small groups, using the
+[cpp-best-practices warning configuration][cpp-warnings] as an implementation reference:
 
 | Candidate flags | Purpose |
 |---|---|
@@ -26,8 +25,8 @@ as an implementation reference:
 | `-Wnon-virtual-dtor`, `-Woverloaded-virtual` | Expose mistakes in class hierarchies. |
 | GCC-specific: `-Wduplicated-cond`, `-Wduplicated-branches`, `-Wlogical-op` | Expose suspicious repeated conditions, branches, and logical expressions. |
 
-Check compiler support and the diagnostics on our examples before enabling each group.
-Keep flags private to owned targets; warnings-as-errors remains a development/CI decision.
+Check compiler support and the diagnostics on our examples before enabling each group. Keep
+flags private to owned targets; warnings-as-errors remains a development/CI decision.
 
 ## Native modules and header boundaries
 
@@ -35,11 +34,10 @@ Nomisma C++ library APIs use native named modules. The template and the bundled 
 repositories implement this design; C++23 `import std;` support is also part of the current kit.
 The `trace_logger` research checkout uses an older kit and has not adopted that toolchain.
 
-The primary interface [example.cppm][example-module]
-declares `export module nom.example;` and re-exports the `counter`, `join`, `settings`, and `types`
-interface partitions. Those partitions own the public declarations, including template
-definitions needed by importers. Non-template definitions live in implementation units such as
-[counter.cpp][counter], which declares
+The primary interface [example.cppm][example-module] declares `export module nom.example;` and
+re-exports the `counter`, `join`, `settings`, and `types` interface partitions. Those partitions
+own the public declarations, including template definitions needed by importers. Non-template
+definitions live in implementation units such as [counter.cpp][counter], which declares
 `module nom.example;`. Apps, unit tests, and source/package consumers import `nom.example`.
 
 Headers remain at specific boundaries:
@@ -52,22 +50,20 @@ Headers remain at specific boundaries:
   module declaration.
 
 Include `cmake/kit/std_modules.cmake` before the first `project()` enabling CXX, including in
-source/package consumers. Use `IMPORT_STD` on consuming compiled targets created by the kit;
-`nom_enable_std_modules(target)` serves targets created outside it. See the
-[module setup][modules] for compatible
-compiler, standard-library and CMake versions.
+source/package consumers. Use `IMPORT_STD` on consuming compiled targets created by
+the kit; `nom_enable_std_modules(target)` serves targets created outside it. See the
+[module setup][modules] for compatible compiler, standard-library and CMake versions.
 
-For example, [settings.cpp][settings] includes
-nlohmann privately in its global module fragment. The settings partition exposes parsing,
-serialization, and loading through standard-library types; it does not export JSON types.
-The dependency remains in installed package metadata because the static library's link interface
-references its private target. Compiler-specific findings are recorded in
-[module findings][module-findings].
+For example, [settings.cpp][settings] includes nlohmann privately in its global module fragment.
+The settings partition exposes parsing, serialization, and loading through standard-library
+types; it does not export JSON types. The dependency remains in installed package metadata
+because the static library's link interface references its private target. Compiler-specific
+findings are recorded in [module findings][module-findings].
 
-The [lab checklist][lab] records validation of native
-interfaces, partitions, implementation units, importing tests, and source/package consumers on
-GCC and Clang. Tooling, compiler upgrades, additional platforms, and measured build times remain
-useful investigations within this design.
+The [lab checklist][lab] records validation of native interfaces, partitions, implementation
+units, importing tests, and source/package consumers on GCC and Clang. Tooling, compiler
+upgrades, additional platforms, and measured build times remain useful investigations
+within this design.
 
 ## Concrete testing options
 
@@ -81,13 +77,13 @@ The following are optional additions for components that need them:
 | ThreadSanitizer (`-fsanitize=thread`) | Run concurrent queue/runtime tests to detect data races, in a separate preset from ASan ([TSan][tsan]). |
 | libFuzzer | Feed generated byte sequences into a small parser entry point; keep failure inputs as regression cases ([libFuzzer][libfuzzer]). |
 
-Each addition should have a small example proving that it detects its intended problem.
-Keep instrumentation explicit in development/test presets and assess release settings separately.
+Each addition should have a small example proving that it detects its intended problem. Keep
+instrumentation explicit in development/test presets and assess release settings separately.
 
 ## How template synchronization works
 
-Derived repos commit their own copy of the shared kit and tools. Their `.template_ref` records
-the template URL and the exact upstream commit used as the update baseline.
+Derived repos commit their own copy of the shared kit and tools. Their `.template_ref`
+records the template URL and the exact upstream commit used as the update baseline.
 The current [sync script][sync-script]:
 
 1. Resolves the requested upstream commit/tag (`--to`), or the newest release tag by default,
@@ -97,7 +93,8 @@ The current [sync script][sync-script]:
    it lists them and changes nothing; explicit `--overwrite` selects the template's versions.
 4. Replaces, adds or removes the selected files to match the target, without merging content
    or modifying repository-owned source and build declarations.
-5. Records the new revision in `.template_ref` and stages it together with the synchronized files.
+5. Records the new revision in `.template_ref` and stages it together with the
+   synchronized files.
 6. Reports stale references, repository-owned files inside kit folders, and intervening
    changelog upgrade steps that need manual attention.
 
@@ -109,11 +106,10 @@ does not migrate a derived repo's framework code, tests, or project-specific CMa
 Changes such as enabling `IMPORT_STD` or moving library sources to `src/` require coordinated
 edits to those repository-owned files and compatible dependency pins.
 
-[beman-submodule][beman-submodule] is a reference
-for this model: committed infrastructure files, a recorded upstream revision, and explicit update
-and status commands. A comparable status check could identify local deviations before updating.
-For Nomisma, it must account for intentional initializer removals. The current
-[sync regression][sync-test] already checks
+[beman-submodule][beman-submodule] is a reference for this model: committed infrastructure
+files, a recorded upstream revision, and explicit update and status commands. A comparable
+status check could identify local deviations before updating. For Nomisma, it must account
+for intentional initializer removals. The current [sync regression][sync-test] already checks
 conflict refusal, explicit overwrite, preserved repository files, staged changes and repeat
 updates. The local license regression combines initialization, a generated app build and a
 later sync for MIT, SUL and proprietary projects, preserving their selected terms. Extending
