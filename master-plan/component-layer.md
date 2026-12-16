@@ -1,6 +1,6 @@
 # Component layer: Communication, execution and API facilities
 
-Updated 11 November 2026.
+Updated 16 December 2026.
 
 The [memorandum](../memorandum.md#architecture-directory) places reusable runtime components
 above the [core layer](core-layer.md). Applications compose these components into
@@ -17,7 +17,11 @@ remains planned. Future component repositories need an explicit selection.
 | Component | Distribution license | Responsibility | Status |
 | --- | --- | --- | --- |
 | [asio_comm](https://github.com/nomisma-labs/asio_comm) | SUL 1.0 | TLS WebSocket, HTTPS/HTTP/1.1 and timers based on Boost.Asio and Boost.Beast | Implemented; consumes core dependencies through `nom_core`. Further validation and feature work remain. |
-| Shared runtime integration (`nom_services`) | SUL 1.0 (planned) | Execution-context and lifecycle facilities reused across applications | Planned; `asio_service` and application control/termination currently live in application headers. |
+| [app](https://github.com/nomisma-labs/app) | MIT | Application configuration and lifecycle control | Used by the capture applications. |
+| [md](https://github.com/nomisma-labs/md) | SUL 1.0 | Raw market-data events and recording | Writes indexed capture sessions. |
+| [feed_handler](https://github.com/nomisma-labs/feed_handler) | SUL 1.0 | Instruments, feed parsing and order books | Replays OKX spot and perpetual captures. |
+| [simulator](https://github.com/nomisma-labs/simulator) | SUL 1.0 | Simulation time, event scheduling and timers | Implemented and used in the OKX replay example. |
+| Shared runtime integration (`nom_services`) | SUL 1.0 (planned) | Execution-context and lifecycle facilities reused across applications | Planned. Today `asio_comm` provides `asio_service` and `app` provides `app_control`. |
 | Multithreading facilities | Unassigned; repository undefined | Execution domains, worker lifecycle and explicit event transfer between threads | Future work; interfaces and repository boundaries remain to be designed. |
 | Application API facilities | Unassigned; repository undefined | Expose application commands, queries and event streams to external clients | Future work; protocol, interface style and framework remain undecided. |
 
@@ -29,8 +33,10 @@ to feed adapters, including examples hosted in `asio_comm`, rather than its reus
 
 **Distribution license: Sustainable Use License 1.0 (source available).**
 
-The `nom.asio_comm` module exposes three components:
+The `nom.asio_comm` module includes the following components.
 
+- [`nom::asio_service`](https://github.com/nomisma-labs/asio_comm/blob/master/src/asio_comm/asio_service.cppm)
+  supplies the assembly context with an Asio I/O context and a timer factory.
 - [`nom::web_socket`](https://github.com/nomisma-labs/asio_comm/blob/master/docs/asio_comm/web_socket.md):
   TLS WebSocket lifecycle and events, validated parameters, message limits, connection deadlines,
   automatic server-Ping replies and optional active/passive control-Ping monitoring.
@@ -88,6 +94,45 @@ connectivity checks and a possible GitHub results dashboard.
 
 The source links above use the implemented [`src/` layout](layers.md#repository-layout).
 
+## Application lifecycle (`app`)
+
+`nom.app` defines the lifecycle events shared by application nodes. `config_owner` validates
+the application configuration before the nodes are constructed and makes it available
+through `ctx.cfg()`. [`app_control`](https://github.com/nomisma-labs/app/blob/master/docs/app/app_control.md)
+coordinates startup, periodic health checks, timed exit and shutdown.
+
+## Market-data recording (`md`)
+
+`nom.md` defines `nom::event::market_data`, the raw message and receive timestamp
+(`recv_ts`) shared by live capture and replay. During capture, `md_sink` passes each
+message to [`md_logger`](https://github.com/nomisma-labs/md/blob/master/docs/md/md_logger.md),
+which copies the payload for a writer thread. `md_session_store` writes hourly files
+and maintains the session index used for replay.
+
+## Feed handling (`feed_handler`)
+
+`nom.market` defines symbols and instruments. `nom.feed_handler` turns raw exchange
+messages into depth, ticker and trade events. In the
+[`okx_feeder` example](https://github.com/nomisma-labs/feed_handler/blob/master/apps/okx/okx_feeder/README.md),
+`file_feeder` merges per-instrument recordings by receive time. The OKX parser decodes
+each row and exposes its exchange timestamp (`orig_ts`) through `ctx.feed_data()`.
+The order book builder maintains a native book for each instrument and can emit the
+level updates needed to reconstruct a second book for validation.
+
+## Simulation time (`simulator`)
+
+`nom.simulator` provides the `nom::sim::time_service` assembly node. Other nodes read
+simulation time through `ctx.current_time()` and create timers through `ctx.create_timer()`.
+Each timer created this way manages one event in the service's `event_scheduler`.
+The timer retains its callback across cancellation and expiry until the node replaces it.
+The scheduler runs callbacks as simulation time advances.
+
+In [`sim_okx_feeder`](https://github.com/nomisma-labs/simulator/blob/master/apps/okx/sim_okx_feeder/main.cpp),
+`orig_time_catcher` passes each row's exchange timestamp to the time service before
+forwarding the row to the order book builder. Timers due earlier run first. Rows at a
+timer's deadline take precedence over that timer. A late row is processed at the current
+simulation time without moving the clock backwards.
+
 ## Future execution and multithreading components
 
 Define execution-domain ownership, startup/shutdown and cross-thread event delivery before
@@ -96,8 +141,8 @@ point at which callbacks have stopped. The existing synchronous relay does not s
 guarantees by itself.
 
 The communication repository contains an execution/simulation proposal covering engines,
-executors, clock domains and replay. It remains a proposal; the current Asio-backed timer is
-implemented, while backend-neutral execution and virtual time are future work. Keep those
+executors, clock domains and replay. `asio_comm` and `simulator` now provide live and
+simulated timers respectively. Backend-neutral execution remains future work. Keep those
 contracts reusable across communication clients and applications rather than embedding them
 in an exchange feeder.
 
