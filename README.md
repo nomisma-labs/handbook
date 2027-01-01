@@ -11,6 +11,8 @@ Start here:
   [applications][applications], and [services][services].
 - [Licensing and ownership][licensing]: the component licensing policy.
 - [Packaging and distribution][packaging]: planned delivery formats and workflows.
+- [Reviewing and editing documentation][documentation-review] covers proofreading,
+  factual corrections, links and approval boundaries.
 
 Detailed APIs, dependency pins, release histories, and validation results live in the component
 repositories linked from these documents.
@@ -32,5 +34,6 @@ the full terms. The software repositories described here retain their own licens
 [services]: master-plan/service-layer.md
 [licensing]: master-plan/licensing.md
 [packaging]: master-plan/wip/packaging.md
+[documentation-review]: documentation-review.md
 [cc-by]: https://creativecommons.org/licenses/by/4.0/
 [license]: LICENSE
