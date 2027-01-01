@@ -1,6 +1,6 @@
 # Component layer: Communication, execution and API facilities
 
-Updated 16 December 2026.
+Updated 2 January 2027.
 
 The [memorandum][architecture] places reusable runtime components above the
 [core layer][core]. Applications compose these components into workflows described in the
@@ -19,7 +19,8 @@ Future component repositories need an explicit selection.
 | [asio_comm][asio-comm] | SUL 1.0 | TLS WebSocket, HTTPS/HTTP/1.1 and timers based on Boost.Asio and Boost.Beast | Implemented; consumes core dependencies through `nom_core`. Further validation and feature work remain. |
 | [app][app] | MIT | Application configuration and lifecycle control | Used by the capture applications. |
 | [md][md] | SUL 1.0 | Raw market-data events and recording | Writes indexed capture sessions. |
-| [feed_handler][feed-handler] | SUL 1.0 | Instruments, feed parsing and order books | Replays OKX spot and perpetual captures. |
+| [market][market] | SUL 1.0 | Instruments, symbol and ID lookup, prices and quantities | Supplies the market model used by feed handlers and order execution. |
+| [feed_handler][feed-handler] | SUL 1.0 | Feed parsing and order books | Uses `market` and `md` for live feeds and replay. |
 | [simulator][simulator] | SUL 1.0 | Simulation time, event scheduling and timers | Implemented and used in the OKX replay example. |
 | Shared runtime integration (`nom_services`) | SUL 1.0 (planned) | Execution-context and lifecycle facilities reused across applications | Planned. Today `asio_comm` provides `asio_service` and `app` provides `app_control`. |
 | Multithreading facilities | Unassigned; repository undefined | Execution domains, worker lifecycle and explicit event transfer between threads | Future work; interfaces and repository boundaries remain to be designed. |
@@ -105,12 +106,21 @@ timed exit and shutdown.
 [md_logger][md-logger], which copies the payload for a writer thread. `md_session_store` writes
 hourly files and maintains the session index used for replay.
 
+## Market model (`market`)
+
+`nom.market` defines exchanges, symbols, instruments, prices and quantities.
+The [instrument store][instrument-store] assigns IDs in configuration order and lets
+components look up an instrument by symbol or ID. Applications can use these definitions
+and decimal helpers by linking `nom::market` directly.
+
 ## Feed handling (`feed_handler`)
 
-`nom.market` defines symbols and instruments. `nom.feed_handler` turns raw exchange messages
-into depth, ticker and trade events. In the [okx_feeder example][okx-feeder], `file_feeder`
-merges per-instrument recordings by receive time. The OKX parser decodes each row and exposes
-its exchange timestamp (`orig_ts`) through `ctx.feed_data()`. The order book builder maintains
+`nom.feed_handler` uses the instruments from `nom.market` and turns raw messages from
+`nom.md` into depth, ticker and trade events. Order books use their own `nom::ob::price`,
+`nom::ob::qty` and `nom::ob::fmt_decimal` aliases.
+
+In the [OKX replay example][okx-replay], `nom::sim::file_feeder` merges per-instrument
+recordings by receive time. The OKX parser decodes each row. The order book builder maintains
 a native book for each instrument and can emit the level updates needed to reconstruct a second
 book for validation.
 
@@ -159,6 +169,7 @@ domain operations and access policy; this component supplies the reusable API in
 [asio-comm]: https://github.com/nomisma-labs/asio_comm
 [app]: https://github.com/nomisma-labs/app
 [md]: https://github.com/nomisma-labs/md
+[market]: https://github.com/nomisma-labs/market
 [feed-handler]: https://github.com/nomisma-labs/feed_handler
 [simulator]: https://github.com/nomisma-labs/simulator
 [asio-service]: https://github.com/nomisma-labs/asio_comm/blob/master/src/asio_comm/asio_service.cppm
@@ -174,5 +185,6 @@ domain operations and access policy; this component supplies the reusable API in
 [layout]: layers.md#repository-layout
 [app-control]: https://github.com/nomisma-labs/app/blob/master/docs/app/app_control.md
 [md-logger]: https://github.com/nomisma-labs/md/blob/master/docs/md/md_logger.md
-[okx-feeder]: https://github.com/nomisma-labs/feed_handler/blob/master/apps/okx/okx_feeder/README.md
+[instrument-store]: https://github.com/nomisma-labs/market/blob/master/docs/market/instrument_store.md
+[okx-replay]: https://github.com/nomisma-labs/feed_handler/blob/master/apps/okx/okx_feed_replay/README.md
 [sim-okx-feeder]: https://github.com/nomisma-labs/simulator/blob/master/apps/okx/sim_okx_feeder/main.cpp
