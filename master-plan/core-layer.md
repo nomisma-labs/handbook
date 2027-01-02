@@ -1,8 +1,9 @@
 # Core layer: Common types, composition, configuration, logging and performance measurement
 
-Core facade, component status, licensing and performance measurement plan updated 11 November
-2026. Component repositories own dependency pins, release history, detailed APIs and validation
-records; this document describes their roles and integration boundaries.
+Updated 2 January 2027.
+
+Component repositories own dependency pins, release history, detailed APIs and validation
+records. This document describes their roles and integration boundaries.
 
 The [memorandum][memorandum] records intent and platform decisions. This roadmap tracks
 component status and remaining work; operational guidance lives in the component repos.
@@ -15,7 +16,7 @@ The table distinguishes facade membership, independently developed components an
 
 | Repository | Distribution license | Role | Current work |
 |---|---|---|---|
-| [nom_core][nom-core] | MIT | Facade repository for the selected core components | Pins and integrates `base`, `assembly`, `json_config` and `spd_logger`; shared glue APIs are planned. |
+| [nom_core][nom-core] | MIT | Facade for the selected core components | Re-exports the modules from `base`, `assembly`, `json_config` and `spd_logger` and maps JSON logger configuration. |
 | [base][base] | MIT | Common definitions shared by core libraries | Included in `nom_core`; owns common utilities and format-independent configuration types. |
 | [assembly][assembly] | MIT | Integration framework: Node/context composition, bidirectional relay and callable delegates | Included in `nom_core`. |
 | [json_config][json-config] | MIT | Application configuration with JSON | Included in `nom_core`; consumes common types from `base`. |
@@ -78,10 +79,10 @@ not depend back on the facade. The template supplies the shared build mechanisms
 project can override the facade's defaults by declaring the shared dependencies first. Exact
 pins are recorded by the facade's Git submodules and build declarations.
 
-The current facade provides source dependency integration. Consumers still link the component
-targets they use; installed components retain their own packages. An umbrella C++ module,
-library target and installed `nom_core` package are not yet defined. Shared adapters between
-composition, configuration and logging belong in this repository as their contracts are agreed.
+Source and [installed package consumers][core-guide] link `nom::core` and import `nom.core`.
+The module re-exports the public modules of the four libraries. Its `log_config` partition
+maps JSON values to the configuration types defined by `spd_logger`, keeping the logger
+independent of the configuration format. Each library still has its own CMake package.
 
 In the local diagrams below, solid arrows show library dependencies and dashed arrows identify
 tests, tooling, build setup or example-only use. Shared build tools (CMake, Ninja, compilers and
@@ -404,6 +405,7 @@ remain to be defined. The framework is not part of the current core bundle.
 [layers]: layers.md
 [toolchain]: toolchain-layer.md
 [nom-core]: https://github.com/nomisma-labs/nom_core
+[core-guide]: https://github.com/nomisma-labs/nom_core/blob/master/docs/nom_core/README.md
 [base]: https://github.com/nomisma-labs/base
 [assembly]: https://github.com/nomisma-labs/assembly
 [json-config]: https://github.com/nomisma-labs/json_config

@@ -7,21 +7,20 @@ The [memorandum][architecture] places reusable runtime components above the
 [application layer][applications]. Component APIs, usage constraints and validation evidence
 live with their code.
 
-The selected distribution license for `asio_comm` and the planned `nom_services` repository is
-**Sustainable Use License 1.0 (SUL 1.0)**, under the [licensing plan][licensing]. `asio_comm`
-records these source-available terms in its repository notices; `nom_services` remains planned.
-Future component repositories need an explicit selection.
+The [license register][licensing] records each repository's distribution terms.
+SUL 1.0 stands for Sustainable Use License 1.0.
 
 ## Components and status
 
 | Component | Distribution license | Responsibility | Status |
 | --- | --- | --- | --- |
 | [asio_comm][asio-comm] | SUL 1.0 | TLS WebSocket, HTTPS/HTTP/1.1 and timers based on Boost.Asio and Boost.Beast | Implemented; consumes core dependencies through `nom_core`. Further validation and feature work remain. |
-| [app][app] | MIT | Application configuration and lifecycle control | Used by the capture applications. |
+| [app][app] | MIT | Application configuration and lifecycle control | Used by the capture and replay applications. |
 | [md][md] | SUL 1.0 | Raw market-data events and recording | Writes indexed capture sessions. |
 | [market][market] | SUL 1.0 | Instruments, symbol and ID lookup, prices and quantities | Supplies the market model used by feed handlers and order execution. |
-| [feed_handler][feed-handler] | SUL 1.0 | Feed parsing and order books | Uses `market` and `md` for live feeds and replay. |
-| [simulator][simulator] | SUL 1.0 | Simulation time, event scheduling and timers | Implemented and used in the OKX replay example. |
+| [sim_core][sim-core] | SUL 1.0 | Simulation clock, scheduler, timers and lifecycle events | Released. Supports simulations with or without market data. |
+| [feed_handler][feed-handler] | SUL 1.0 | Live feeds, replay and order books | Uses `market` and `md` for market data and `sim_core` for timed replay. |
+| [order_exec][order-exec] | Proprietary | Order submission, cancellation and tracking | Under development in a private repository. |
 | Shared runtime integration (`nom_services`) | SUL 1.0 (planned) | Execution-context and lifecycle facilities reused across applications | Planned. Today `asio_comm` provides `asio_service` and `app` provides `app_control`. |
 | Multithreading facilities | Unassigned; repository undefined | Execution domains, worker lifecycle and explicit event transfer between threads | Future work; interfaces and repository boundaries remain to be designed. |
 | Application API facilities | Unassigned; repository undefined | Expose application commands, queries and event streams to external clients | Future work; protocol, interface style and framework remain undecided. |
@@ -30,6 +29,32 @@ Additional components can join this layer as applications need them. Trading str
 capture/storage policy belong to applications. Exchange-specific subscription semantics
 belong to feed adapters, including examples hosted in `asio_comm`, rather than its
 reusable transport API.
+
+## Repository dependencies
+
+Arrows point to direct repository dependencies among applications and libraries.
+On the `wip` branch, `order_exec` brings in `sim_core` only when building apps or
+tests, as shown by the dashed arrow.
+
+```mermaid
+flowchart LR
+    capture["md_capture"] --> md["md"]
+    demo["simulator"] --> feed["feed_handler"]
+    feed --> md
+    feed --> market["market"]
+    feed --> sim["sim_core"]
+    orders["order_exec"] --> market
+    orders --> app["app"]
+    orders -. "apps and tests" .-> sim
+    md --> app
+    app --> comm["asio_comm"]
+    comm --> core["nom_core"]
+    market --> core
+    sim --> core
+```
+
+The [simulator demo][demo] gets `sim_core` through `feed_handler`. Both `feed_handler`
+and `order_exec` use `market` directly for instrument lookup, prices and quantities.
 
 ## Communication: asio_comm
 
@@ -52,10 +77,8 @@ explicit. Public client `close()` is silent and immediate. WebSocket sends curre
 calling thread; HTTPS sends use the asynchronous queue. Calls and callbacks must be serialized
 within the component's execution domain. The library does not create an application worker pool.
 
-The source repository composition is shown below. `nom_core` supplies the core component
-targets; `asio_comm` still links the targets it uses explicitly, and installed packages find
-those component packages directly. `json_config` comes with the facade but is not used by the
-communication library.
+The communication library links `nom::core`. Its installed package resolves `nom_core`,
+which supplies the four core libraries shown below.
 
 ```mermaid
 flowchart LR
@@ -73,11 +96,9 @@ The [toolchain layer][toolchain], currently implemented by `cmake_template`, sup
 CMake kit and validation tools. Assembly/relay composes example applications and routes events
 synchronously. Its routing does not schedule work or transfer ownership across threads.
 
-The [examples][examples] include 20 market-data feeders and 19 WebSocket/HTTPS symbol providers,
-with API references and explicit Assembly/relay integration. These are integration examples,
-not complete capture services. Exchange adapters own application heartbeats, subscriptions,
-payload interpretation and useful-data freshness; an application owns reconnection and
-persistence policy.
+The [examples][examples] show how market-data feeders and symbol providers use WebSocket
+and HTTPS with Assembly/relay. Exchange adapters handle application heartbeats, subscriptions,
+payload interpretation and data freshness. Applications own reconnection and persistence policy.
 
 Local build and source/installed-consumer checks cover dependency integration. Detailed test
 results and [saved live checks][connectivity] belong with the repository. Short connectivity
@@ -108,10 +129,22 @@ hourly files and maintains the session index used for replay.
 
 ## Market model (`market`)
 
-`nom.market` defines exchanges, symbols, instruments, prices and quantities.
-The [instrument store][instrument-store] assigns IDs in configuration order and lets
-components look up an instrument by symbol or ID. Applications can use these definitions
-and decimal helpers by linking `nom::market` directly.
+`nom.market` defines exchanges, symbols, instruments and sides. The
+[instrument store][instrument-store] assigns IDs in configuration order and lets components
+look up an instrument by symbol or ID. The [decimal types][decimals] `nom::price` and
+`nom::qty` represent prices and quantities. The module provides helpers for parsing decimal
+values and formatting them to the precision of an instrument's tick and lot sizes.
+
+## Simulation time (`sim_core`)
+
+[`nom.sim_core`][sim-guide] provides the event scheduler, timers and the
+`nom::sim::time_service` assembly node. Nodes read the clock through `ctx.current_time()`
+and create timers through `ctx.create_timer()`. Each timer manages one scheduled event.
+
+`nom::event::sim::started` sets the start time. Advancing the clock to a timestamp runs
+timers due strictly before it. `nom::event::sim::finished` runs timers through the later
+of the supplied end time and the current clock time, including timers due exactly then.
+The application can supply timestamps directly, so a simulation can run without a feed.
 
 ## Feed handling (`feed_handler`)
 
@@ -119,23 +152,22 @@ and decimal helpers by linking `nom::market` directly.
 `nom.md` into depth, ticker and trade events. Order books use their own `nom::ob::price`,
 `nom::ob::qty` and `nom::ob::fmt_decimal` aliases.
 
-In the [OKX replay example][okx-replay], `nom::sim::file_feeder` merges per-instrument
-recordings by receive time. The OKX parser decodes each row. The order book builder maintains
-a native book for each instrument and can emit the level updates needed to reconstruct a second
-book for validation.
+The [OKX replay example][okx-replay] uses `nom::sim::file_feeder` to merge recordings by
+receive time. It compares the native and reconstructed books after each book update.
 
-## Simulation time (`simulator`)
+In [`sim_feeder`][sim-feeder], `nom::sim::feed_handler` merges streams across exchanges
+and emits the simulation lifecycle events. Each feed's `nom::sim::time_originator` passes
+the row's exchange timestamp to the clock before the native book changes. A late row
+is processed at the current simulation time.
+`nom::sim::feed_delay_channel` schedules delivery for the recorded receive time. By then,
+the native book may already contain later updates.
 
-`nom.simulator` provides the `nom::sim::time_service` assembly node. Other nodes read simulation
-time through `ctx.current_time()` and create timers through `ctx.create_timer()`. Each timer
-created this way manages one event in the service's `event_scheduler`. The timer retains its
-callback across cancellation and expiry until the node replaces it. The scheduler runs callbacks
-as simulation time advances.
+## Order execution (`order_exec`)
 
-In [sim_okx_feeder][sim-okx-feeder], `orig_time_catcher` passes each row's exchange timestamp
-to the time service before forwarding the row to the order book builder. Timers due earlier run
-first. Rows at a timer's deadline take precedence over that timer. A late row is processed at
-the current simulation time without moving the clock backwards.
+The `nom.order_exec` module is under development. Its gateway submits and cancels orders.
+The tracker updates each order's state as reports arrive. Both use the instrument and
+decimal types from `nom.market`. The planned simulation tests use `sim_core` to control
+the timing of order events without replaying market data.
 
 ## Future execution and multithreading components
 
@@ -145,17 +177,15 @@ point at which callbacks have stopped. The existing synchronous relay does not s
 guarantees by itself.
 
 The communication repository contains an execution/simulation proposal covering engines,
-executors, clock domains and replay. `asio_comm` and `simulator` now provide live and
-simulated timers respectively. Backend-neutral execution remains future work. Keep those
-contracts reusable across communication clients and applications rather than embedding them
-in an exchange feeder.
+executors, clock domains and replay. `asio_comm` provides live timers and `sim_core` provides
+simulated timers. Backend-neutral execution remains future work.
 
 ## Future application API components
 
-Provide reusable facilities for exposing application functionality to external clients.
-The API approach remains open: a conventional HTTP/REST interface or an RPC/binary alternative
-where efficiency requirements justify it. gRPC is not preferred given prior experience with it;
-no protocol, serialization format or framework has been selected.
+The [simulator demo][demo] uses WebSocket and Cap’n Proto for its strategy API. The choice
+of protocol, serialization format and framework for a reusable component remains open.
+Options include HTTP/REST and a binary RPC interface where efficiency requirements justify it.
+Prior experience makes gRPC a less attractive option.
 
 Define the required clients, commands, queries and event subscriptions before selecting the
 approach. Assess compatibility/versioning, authentication, deadlines, cancellation and
@@ -165,13 +195,15 @@ domain operations and access policy; this component supplies the reusable API in
 [architecture]: ../memorandum.md#architecture-directory
 [core]: core-layer.md
 [applications]: application-layer.md
-[licensing]: licensing.md
+[licensing]: licensing.md#repository-license-register
 [asio-comm]: https://github.com/nomisma-labs/asio_comm
 [app]: https://github.com/nomisma-labs/app
 [md]: https://github.com/nomisma-labs/md
 [market]: https://github.com/nomisma-labs/market
+[sim-core]: https://github.com/nomisma-labs/sim_core
 [feed-handler]: https://github.com/nomisma-labs/feed_handler
-[simulator]: https://github.com/nomisma-labs/simulator
+[order-exec]: #order-execution-order_exec
+[demo]: application-layer.md#simulator-demo
 [asio-service]: https://github.com/nomisma-labs/asio_comm/blob/master/src/asio_comm/asio_service.cppm
 [web-socket]: https://github.com/nomisma-labs/asio_comm/blob/master/docs/asio_comm/web_socket.md
 [https]: https://github.com/nomisma-labs/asio_comm/blob/master/docs/asio_comm/https.md
@@ -186,5 +218,7 @@ domain operations and access policy; this component supplies the reusable API in
 [app-control]: https://github.com/nomisma-labs/app/blob/master/docs/app/app_control.md
 [md-logger]: https://github.com/nomisma-labs/md/blob/master/docs/md/md_logger.md
 [instrument-store]: https://github.com/nomisma-labs/market/blob/master/docs/market/instrument_store.md
+[decimals]: https://github.com/nomisma-labs/market/blob/master/docs/market/README.md#prices-and-quantities
+[sim-guide]: https://github.com/nomisma-labs/sim_core/blob/master/docs/sim_core/README.md
 [okx-replay]: https://github.com/nomisma-labs/feed_handler/blob/master/apps/okx/okx_feed_replay/README.md
-[sim-okx-feeder]: https://github.com/nomisma-labs/simulator/blob/master/apps/okx/sim_okx_feeder/main.cpp
+[sim-feeder]: https://github.com/nomisma-labs/feed_handler/blob/master/apps/sim_feeder/README.md

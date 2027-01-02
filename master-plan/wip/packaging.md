@@ -17,11 +17,10 @@ through that framework. Missing mechanisms are implemented and tested in the tem
 adoption elsewhere.
 
 Component libraries remain independently usable from C++. Facade and system repositories
-assemble a compatible selection of components. `nom_core` currently pins `base`, `assembly`,
-`json_config` and `spd_logger` for source consumers; all five select **MIT** for distribution.
-The four component libraries retain their own installed packages; an installed umbrella
-`nom_core` package is not yet defined. Each repository's version remains authoritative in
-CMake `project()`; package metadata derives from it.
+assemble a compatible selection of components. The [`nom_core` facade][facade] pins
+`base`, `assembly`, `json_config` and `spd_logger` for source builds. All five use **MIT**.
+The installed `nom_core` package finds the four component packages and exports `nom::core`.
+Each repository's version comes from CMake `project()`, which supplies the package metadata.
 
 ## Distribution channels
 
@@ -113,6 +112,7 @@ validate the delivered archives or packages.
 [memorandum]: ../../memorandum.md
 [licensing]: ../licensing.md
 [toolchain]: ../toolchain-layer.md
+[facade]: ../core-layer.md#nom_core-facade
 [cmake-template]: https://github.com/nomisma-labs/cmake_template
 [wheels]: https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/build.md#native-python-wheels
 [toolchain-requirements]: https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/build.md#toolchain

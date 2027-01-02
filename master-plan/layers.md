@@ -14,14 +14,14 @@ recorded notices until explicitly updated.
 
 Thin solid arrows show **direct repository dependencies** between code layers. Dashed arrows
 show **tooling support**, such as repository setup, builds and validation. The thick arrow shows
-which application the proposed service operates. The diagram includes planned execution,
-multithreading, and simulation facilities.
+which application the proposed service operates. The [repository diagram][dependencies]
+shows how the current applications and components fit together.
 
 ```mermaid
 flowchart TD
     services["Service layer<br/>(e.g. MD service)"]
-    apps["Application layer<br/>MD capture<br/>Planned: simulation platform, live trading, backtester"]
-    components["Component layer<br/>Communication, execution and multithreading<br/>Timers, simulation and application control"]
+    apps["Application layer<br/>MD capture and simulator demo<br/>Planned: simulation platform, live trading, backtester"]
+    components["Component layer<br/>Communication, application control and recording<br/>Market model, feeds, simulation time and order execution"]
     core["Core layer<br/>base, assembly, configuration and logging<br/>Planned: performance measurement<br/>Facade: nom_core"]
     toolchain["Toolchain layer<br/>Development, build and delivery infrastructure<br/>Currently cmake_template"]
     services ==>|operates| apps
@@ -35,16 +35,17 @@ flowchart TD
 | Layer | Owns | Examples |
 | --- | --- | --- |
 | Toolchain | Repository setup, build and test infrastructure, development conventions, packaging, and shared-tool updates | `cmake_template` (**MIT**) and its synchronized kit |
-| Core | Common definitions, component composition, configuration, logging, adapters and planned performance measurement | `base`, `assembly` and `nom_core` (**MIT**); planned shared logger-configuration mapping |
-| Component | Reusable runtime facilities provided to applications and integration between those facilities | `asio_comm` and planned `nom_services` (**SUL 1.0**); timers, execution, multithreading, simulation and application control |
-| Application | Selection and composition of components, domain behavior, configuration values, and operational policy | `md_capture` (**SUL 1.0**); planned simulation platform, live trading platform and backtester (**all Proprietary**) |
+| Core | Common definitions, component composition, configuration, logging, adapters and planned performance measurement | `nom_core` integrates `base`, `assembly`, `json_config` and `spd_logger` (**MIT**). |
+| Component | Reusable runtime facilities and domain models | `app` (**MIT**), `asio_comm`, `md`, `market`, `feed_handler` and `sim_core` (**SUL 1.0**), and `order_exec` (**Proprietary**, in development). |
+| Application | Selection and composition of components, domain behavior, configuration values, and operational policy | `md_capture` and the `simulator` demo (**SUL 1.0**). The planned simulation platform, live trading platform and backtester are **Proprietary**. |
 | Service | Apps running in infra and providing services via API | [Proposed market-data service][md-service] |
 
 The repository dependency chain is **Application -> Component -> Core**. Applications obtain
 core components transitively through their component-layer dependencies. Core does not depend on
-component-layer implementations or execution backends. Execution contracts, simulation engines
-and schedulers belong to the component layer. Application-level simulation platforms compose
-these components into trading workflows and own the scenarios and interpretation of results.
+component-layer implementations or execution backends. Reusable execution contracts, simulation
+engines and schedulers belong to the component layer. The [simulator demo][demo] uses
+`feed_handler` for replay and its dependency `sim_core` for simulation time. The demo
+owns the trading strategy and the simulated exchange.
 
 The toolchain layer supports all three code layers. `cmake_template` currently supplies this
 infrastructure through the copied and synchronized kit; it is not a runtime dependency. The
@@ -62,10 +63,9 @@ layer directories.
 
 ## Core integration
 
-`nom_core` (**MIT**) is the facade for a compatible selection of core components. Component
-libraries retain their own repositories and APIs; they do not depend back on the facade.
-Reusable adapters between composition, configuration and logging belong in the core layer,
-with shared integration planned in `nom_core`.
+The [`nom_core` facade][facade] re-exports the selected core modules and maps JSON
+configuration to the logger's C++ types. Each library retains its own repository and API
+and can be used independently of the facade.
 
 Configuration and logging illustrate the ownership boundary:
 
@@ -74,12 +74,12 @@ Configuration and logging illustrate the ownership boundary:
 | Common configuration value types | `base` (**MIT**) |
 | A component's configuration structure, defaults and validation | The component itself, such as `spd_logger` (**MIT**) |
 | Format-specific loading and mapping mechanisms | `json_config`, `toml_config` and `yaml_config` (**all MIT**) |
-| Adapters connecting component types to a configuration framework | Core integration, planned in `nom_core` (**MIT**) |
+| JSON mapping for logger configuration | `nom_core` (**MIT**) |
 | Selected configuration values and startup policy | The application |
 
 This separation keeps components independent of a particular configuration format while allowing
-applications to reuse their integration. The [core plan][core] records facade membership,
-component status and planned adapters.
+applications to reuse their integration. The [core plan][core] records facade membership
+and component status.
 
 ## Components supplied to applications
 
@@ -95,8 +95,11 @@ and runtime behavior belong in the component repositories.
 
 [toolchain]: toolchain-layer.md
 [core]: core-layer.md
+[facade]: core-layer.md#nom_core-facade
 [components]: component-layer.md
+[dependencies]: component-layer.md#repository-dependencies
 [applications]: application-layer.md
+[demo]: application-layer.md#simulator-demo
 [services]: service-layer.md
 [licensing]: licensing.md
 [md-service]: service-layer.md#proposed-market-data-service

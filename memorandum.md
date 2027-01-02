@@ -64,8 +64,8 @@ current versions here.
 | --- | --- | --- |
 | [Toolchain layer][toolchain] | Development, build, validation and delivery infrastructure for all code layers | `cmake_template` (**MIT**); the layer name is independent of its implementation. |
 | [Core layer][core] | Common definitions, composition, configuration, logging, adapters and planned performance measurement | `nom_core` integrates `base`, `assembly`, `json_config` and `spd_logger` (**all MIT**); `toml_config` and `yaml_config` (**MIT**), `trace_logger` (**Proprietary**) and planned performance measurement (**MIT**) remain outside the facade. |
-| [Component layer][components] | Reusable runtime components used by applications | `asio_comm` (**SUL 1.0**) is implemented, with further validation and feature work outstanding; `nom_services` (**SUL 1.0**) and multithreading facilities are planned. |
-| [Application layer][applications] | Operational workflows composed from components | `md_capture` (**SUL 1.0**); planned simulation platform, live trading platform and backtester (**all Proprietary**). |
+| [Component layer][components] | Application control, connectivity, recording, market data, simulation time and order execution | `app` (**MIT**), `asio_comm`, `md`, `market`, `feed_handler` and `sim_core` (**SUL 1.0**). `order_exec` (**Proprietary**) is in development. `nom_services` (**SUL 1.0**) and multithreading facilities are planned. |
+| [Application layer][applications] | Operational workflows composed from components | `md_capture` and the `simulator` demo (**SUL 1.0**). The planned simulation platform, live trading platform and backtester are **Proprietary**. |
 | [Service layer][services] | Apps running in infra and providing services via API | A proposed market-data service would make recorded data available for download or replay. |
 
 The labels identify selected distribution licenses; SUL 1.0 means Sustainable Use License 1.0

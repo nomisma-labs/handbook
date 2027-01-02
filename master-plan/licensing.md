@@ -39,9 +39,16 @@ their own notices until explicitly updated; changing this register does not reli
 | [nom_core][nom-core] | **MIT** | Core facade and reusable core integration |
 | [toml_config][toml-config] | **MIT** | TOML configuration framework; outside `nom_core` |
 | [yaml_config][yaml-config] | **MIT** | YAML configuration framework; outside `nom_core` |
+| [app][app] | **MIT** | Application configuration and lifecycle control |
 | [asio_comm][asio-comm] | **Sustainable Use License 1.0** | Communication components and exchange-connectivity integration |
+| [md][md] | **Sustainable Use License 1.0** | Raw market-data events and indexed recordings |
+| [market][market] | **Sustainable Use License 1.0** | Instruments, prices, quantities and decimal helpers |
+| [sim_core][sim-core] | **Sustainable Use License 1.0** | Simulation clock, scheduler, timers and lifecycle events |
+| [feed_handler][feed-handler] | **Sustainable Use License 1.0** | Live feeds, replay and order books |
 | Planned `nom_services` | **Sustainable Use License 1.0** | Shared runtime and component integration; repository not yet created |
 | [md_capture][md-capture] | **Sustainable Use License 1.0** | Market-data capture workflows and domain policy |
+| [simulator][simulator] | **Sustainable Use License 1.0** | Application-layer demo of market-data replay and paper trading |
+| [order_exec][order-exec] | **Proprietary** | Order execution and tracking |
 | [trace_logger][trace-logger] | **Proprietary** | High-performance logging know-how; outside `nom_core` |
 | [Planned simulation platform][applications] | **Proprietary** | Trading workflows in a controlled simulation environment; repository not yet defined |
 | [Planned live trading platform][applications] | **Proprietary** | Live market data, strategy decisions and order execution; repository not yet defined |
@@ -121,10 +128,17 @@ reviewed explicitly.
 [nom-core]: core-layer.md#nom_core-facade
 [toml-config]: core-layer.md#toml_config
 [yaml-config]: core-layer.md#yaml_config
+[app]: component-layer.md#application-lifecycle-app
 [asio-comm]: component-layer.md#communication-asio_comm
-[md-capture]: application-layer.md#market-data-capture--md_capture
+[md]: component-layer.md#market-data-recording-md
+[market]: component-layer.md#market-model-market
+[sim-core]: component-layer.md#simulation-time-sim_core
+[feed-handler]: component-layer.md#feed-handling-feed_handler
+[order-exec]: component-layer.md#order-execution-order_exec
+[md-capture]: application-layer.md#market-data-capture
+[simulator]: application-layer.md#simulator-demo
 [trace-logger]: core-layer.md#trace_logger
-[applications]: application-layer.md#components-and-current-status
+[applications]: application-layer.md#applications-and-current-status
 [mit]: https://opensource.org/license/mit
 [sul]: https://github.com/n8n-io/n8n/blob/master/LICENSE.md#sustainable-use-license
 [sul-faq]: https://github.com/n8n-io/n8n-docs/blob/main/docs/n8n-community-license/README.md#is-n8n-open-source

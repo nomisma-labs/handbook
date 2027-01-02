@@ -1,6 +1,6 @@
 # Toolchain layer: Development, build and delivery infrastructure
 
-Updated 17 December 2026.
+Updated 2 January 2027.
 
 The **toolchain layer** provides the tools and conventions used to create,
 build, test and distribute Nomisma components. Its current implementation is the
@@ -101,9 +101,9 @@ before changing the shared presets.
 ### Replay workload
 
 Create `apps/sandbox/sim_okx_feeder_perf` from [sim_okx_feeder][sim-okx-feeder]. Remove the
-20-event limit and preload all 13,713 BTC-USDT records from the [OKX spot capture][okx-capture].
-Read and decompress the records before timing. Replay them in order through the same parser,
-simulation clock and order book builders. Reset the simulation before each run.
+20-event limit and use the [8 December 2026 OKX spot capture][okx-capture] for this benchmark.
+Read and decompress all 13,713 BTC-USDT records before timing. Replay them in order through
+the same parser, simulation clock and order book builders. Reset the simulation before each run.
 
 Replace per-event printing with a collector that counts book updates, tickers and trades and
 computes a checksum of their contents. Report the counts and checksum after each run. Compare
@@ -115,11 +115,14 @@ Keep the compiler, inputs and other build settings fixed. Use a separate build d
 each variant. The feeder has a single translation unit, so enabling LTO on the executable alone
 leaves separately compiled library code outside the optimization.
 
-| Release variant | Application | Simulator library | Other source-built dependencies |
+The parser, book builders and feed delay channel belong to `feed_handler`. The scheduler
+and timers belong to `sim_core`. The selective library build includes both targets.
+
+| Release variant | Application | `feed_handler` and `sim_core` | Other source-built dependencies |
 | --- | --- | --- | --- |
 | Baseline | Off | Off | Off |
 | Application only | On | Off | Off |
-| Application and simulator | On | On | Off |
+| Application and replay libraries | On | On | Off |
 | Global LTO | On | On | On |
 
 For the two selective builds, set `INTERPROCEDURAL_OPTIMIZATION_RELEASE` on the chosen targets.
@@ -160,7 +163,7 @@ the kit across all consuming repositories and validate both presets in each repo
 [memorandum]: ../memorandum.md
 [licensing]: licensing.md
 [sim-okx-feeder]: https://github.com/nomisma-labs/simulator/blob/master/apps/okx/sim_okx_feeder/main.cpp
-[okx-capture]: https://github.com/nomisma-labs/example_data/blob/main/okx-spot-20261208-013645-781/meta/index.json
+[okx-capture]: https://github.com/nomisma-labs/example_data/blob/d184a4ba415a23c2d2b39c8d6f8c3ffc03dc6e82/okx-spot-20261208-013645-781/meta/index.json
 [presets]: https://github.com/nomisma-labs/cmake_template/blob/master/cmake/kit/presets.json
 [new-repo]: https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/new_repo.md
 [sync]: https://github.com/nomisma-labs/cmake_template/blob/master/docs/kit/new_repo.md#keeping-repos-in-sync
